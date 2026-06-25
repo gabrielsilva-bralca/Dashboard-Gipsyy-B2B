@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Gipsyy B2B</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #12121a;
+    --bg3: #1a1a26;
+    --bg4: #22223a;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #f0f0f8;
+    --text2: #9090b0;
+    --text3: #5a5a7a;
+    --green: #22c55e;
+    --green-dim: rgba(34,197,94,0.12);
+    --green-glow: rgba(34,197,94,0.25);
+    --blue: #3b82f6;
+    --blue-dim: rgba(59,130,246,0.12);
+    --orange: #f97316;
+    --orange-dim: rgba(249,115,22,0.12);
+    --red: #ef4444;
+    --red-dim: rgba(239,68,68,0.12);
+    --yellow: #eab308;
+    --purple: #a855f7;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #0f0f1e 0%, #12122a 100%);
+    border-bottom: 1px solid var(--border2);
+    padding: 24px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(20px);
+  }
+
+  .header-left { display: flex; align-items: center; gap: 16px; }
+
+  .logo-badge {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, var(--green) 0%, #16a34a 100%);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 16px; color: #fff;
+    box-shadow: 0 0 20px var(--green-glow);
+  }
+
+  .header-title { font-size: 18px; font-weight: 600; letter-spacing: -0.3px; }
+  .header-subtitle { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+  .header-controls { display: flex; align-items: center; gap: 10px; }
+
+  /* PERIOD SELECTOR */
+  .period-selector {
+    display: flex; gap: 4px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 4px;
+  }
+
+  .period-btn {
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: var(--text2);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .period-btn:hover { color: var(--text); background: var(--bg4); }
+  .period-btn.active {
+    background: var(--green);
+    color: #000;
+    font-weight: 600;
+    box-shadow: 0 0 12px var(--green-glow);
+  }
+
+  .clear-btn {
+    padding: 7px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border2);
+    background: var(--orange-dim);
+    color: var(--orange);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.2s;
+    display: none;
+  }
+  .clear-btn:hover { background: rgba(249,115,22,0.22); }
+  .clear-btn.visible { display: flex; align-items: center; gap: 6px; }
+
+  /* FILTER BANNER */
+  .filter-banner {
+    background: var(--orange-dim);
+    border-bottom: 1px solid rgba(249,115,22,0.2);
+    padding: 10px 32px;
+    display: none;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--orange);
+  }
+  .filter-banner.visible { display: flex; }
+  .filter-banner strong { font-weight: 600; }
+
+  /* MAIN */
+  .main { padding: 28px 32px; max-width: 1400px; margin: 0 auto; }
+
+  /* KPI CARDS */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+    animation: fadeIn 0.4s ease;
+  }
+
+  .kpi-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    transition: all 0.25s;
+    cursor: default;
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+  .kpi-card.green::before { background: linear-gradient(90deg, var(--green), transparent); }
+  .kpi-card.blue::before { background: linear-gradient(90deg, var(--blue), transparent); }
+  .kpi-card.orange::before { background: linear-gradient(90deg, var(--orange), transparent); }
+  .kpi-card.red::before { background: linear-gradient(90deg, var(--red), transparent); }
+
+  .kpi-card:hover {
+    border-color: var(--border2);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  }
+
+  .kpi-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 10px;
+  }
+
+  .kpi-value {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 10px;
+    line-height: 1.1;
+  }
+
+  .kpi-meta {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .badge.up { background: var(--green-dim); color: var(--green); }
+  .badge.down { background: var(--red-dim); color: var(--red); }
+  .badge.neutral { background: rgba(144,144,176,0.1); color: var(--text2); }
+  .badge .arrow { font-size: 9px; }
+
+  .kpi-period-label { font-size: 10px; color: var(--text3); margin-top: 6px; }
+
+  /* CHARTS GRID */
+  .charts-row {
+    display: grid;
+    gap: 16px;
+    margin-bottom: 20px;
+    animation: fadeIn 0.5s ease;
+  }
+  .charts-row.two { grid-template-columns: 1fr 1fr; }
+  .charts-row.three { grid-template-columns: 1.4fr 1fr 1fr; }
+  .charts-row.full { grid-template-columns: 1fr; }
+
+  .chart-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    transition: border-color 0.2s;
+  }
+  .chart-card:hover { border-color: var(--border2); }
+
+  .chart-header { margin-bottom: 16px; }
+  .chart-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .chart-insight {
+    font-size: 11px;
+    color: var(--text2);
+    line-height: 1.5;
+    padding: 8px 10px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 6px;
+    border-left: 2px solid var(--green);
+    margin-top: 6px;
+  }
+  .chart-insight.warning { border-left-color: var(--orange); }
+  .chart-insight.alert { border-left-color: var(--red); }
+
+  /* PDV TABLE */
+  .pdv-table { width: 100%; border-collapse: collapse; }
+  .pdv-table th {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text3);
+    padding: 8px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .pdv-table th:not(:first-child) { text-align: right; }
+  .pdv-row {
+    cursor: pointer;
+    transition: background 0.15s;
+    border-radius: 8px;
+  }
+  .pdv-row:hover { background: rgba(255,255,255,0.04); }
+  .pdv-row.selected { background: rgba(34,197,94,0.08); }
+  .pdv-row td {
+    padding: 10px;
+    font-size: 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+  }
+  .pdv-row td:not(:first-child) { text-align: right; }
+  .pdv-name { font-weight: 500; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  .pdv-rank {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--bg3);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--text3);
+    flex-shrink: 0;
+  }
+  .pdv-rank.top1 { background: rgba(234,179,8,0.2); color: var(--yellow); }
+  .pdv-rank.top2 { background: rgba(144,144,176,0.15); color: var(--text2); }
+  .pdv-rank.top3 { background: rgba(249,115,22,0.15); color: var(--orange); }
+
+  .bar-mini {
+    height: 4px;
+    background: var(--bg4);
+    border-radius: 2px;
+    margin-top: 4px;
+    overflow: hidden;
+  }
+  .bar-mini-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--green), #16a34a);
+    transition: width 0.5s ease;
+  }
+
+  .pdv-share {
+    font-size: 10px;
+    color: var(--text3);
+    margin-left: 4px;
+  }
+
+  .val-green { color: var(--green); font-weight: 600; }
+  .val-orange { color: var(--orange); }
+  .val-red { color: var(--red); }
+  .val-blue { color: var(--blue); }
+
+  /* LEGEND */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 10px;
+    font-size: 11px;
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; color: var(--text2); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    padding: 20px 32px;
+    font-size: 11px;
+    color: var(--text3);
+    border-top: 1px solid var(--border);
+    margin-top: 12px;
+  }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* GEO TAB TOGGLE */
+  .tab-toggle {
+    display: flex; gap: 4px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 3px;
+    margin-bottom: 14px;
+  }
+  .tab-btn {
+    padding: 5px 12px;
+    border-radius: 5px;
+    border: none;
+    background: transparent;
+    color: var(--text2);
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.2s;
+  }
+  .tab-btn.active { background: var(--blue); color: #fff; font-weight: 600; }
+  .tab-btn:hover:not(.active) { color: var(--text); background: var(--bg4); }
+
+  .geo-section { display: none; }
+  .geo-section.visible { display: block; }
+
+  /* ROTA TABLE */
+  .rota-table { width: 100%; border-collapse: collapse; }
+  .rota-table th {
+    font-size: 10px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.6px; color: var(--text3); padding: 6px 8px;
+    text-align: left; border-bottom: 1px solid var(--border);
+  }
+  .rota-table th:not(:first-child) { text-align: right; }
+  .rota-row td {
+    padding: 8px; font-size: 11.5px;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+  }
+  .rota-row td:not(:first-child) { text-align: right; }
+  .rota-row:hover td { background: rgba(255,255,255,0.03); }
+  .rota-arrow { color: var(--text3); margin: 0 4px; }
+  .rota-origin { color: var(--blue); }
+  .rota-dest { color: var(--green); }
+
+  /* REGION COLORS */
+  .reg-nordeste { color: #f97316; }
+  .reg-sudeste  { color: #3b82f6; }
+  .reg-centroeste { color: #a855f7; }
+  .reg-sul      { color: #22c55e; }
+  .reg-norte    { color: #06b6d4; }
+
+  /* VIEW MODE */
+  .view-section { display: none; }
+  .view-section.active { display: block; }
+
+  /* ACTION PLANS */
+  .pdv-action-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  @media(max-width:900px){ .pdv-action-grid { grid-template-columns: 1fr; } }
+
+  .action-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .action-card:hover { border-color: var(--border2); box-shadow: 0 6px 24px rgba(0,0,0,0.25); }
+  .action-card.priority-high::before { content:''; display:block; height:2px; background:linear-gradient(90deg,#ef4444,transparent); border-radius:var(--radius) var(--radius) 0 0; margin:-22px -22px 16px -22px; border-radius: var(--radius) var(--radius) 0 0; }
+  .action-card.priority-med::before { content:''; display:block; height:2px; background:linear-gradient(90deg,#f97316,transparent); border-radius:var(--radius) var(--radius) 0 0; margin:-22px -22px 16px -22px; border-radius: var(--radius) var(--radius) 0 0; }
+  .action-card.priority-ok::before { content:''; display:block; height:2px; background:linear-gradient(90deg,#22c55e,transparent); border-radius:var(--radius) var(--radius) 0 0; margin:-22px -22px 16px -22px; border-radius: var(--radius) var(--radius) 0 0; }
+
+  .action-header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:14px; }
+  .action-pdv-name { font-size:14px; font-weight:700; color:var(--text); line-height:1.3; }
+  .action-rank { font-size:10px; color:var(--text3); margin-top:3px; }
+  .priority-tag { font-size:10px; font-weight:700; padding:3px 9px; border-radius:20px; white-space:nowrap; flex-shrink:0; }
+  .priority-tag.high { background:var(--red-dim); color:var(--red); }
+  .priority-tag.med { background:var(--orange-dim); color:var(--orange); }
+  .priority-tag.ok { background:var(--green-dim); color:var(--green); }
+
+  .action-metrics { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px; }
+  .action-metric { background:var(--bg3); border-radius:8px; padding:8px 10px; }
+  .action-metric-label { font-size:9px; color:var(--text3); text-transform:uppercase; letter-spacing:0.6px; margin-bottom:3px; }
+  .action-metric-val { font-size:13px; font-weight:600; color:var(--text); }
+  .action-metric-val.green { color:var(--green); }
+  .action-metric-val.orange { color:var(--orange); }
+  .action-metric-val.red { color:var(--red); }
+  .action-metric-val.blue { color:var(--blue); }
+
+  .action-context { font-size:12px; color:var(--text2); line-height:1.6; margin-bottom:12px; padding:10px 12px; background:rgba(255,255,255,0.03); border-radius:8px; border-left:2px solid var(--text3); }
+
+  .action-list { list-style:none; margin-bottom:12px; }
+  .action-list li { font-size:12px; color:var(--text2); line-height:1.6; padding:6px 0 6px 20px; position:relative; border-bottom:1px solid rgba(255,255,255,0.03); }
+  .action-list li:last-child { border-bottom:none; }
+  .action-list li::before { content:''; position:absolute; left:0; top:13px; width:8px; height:8px; border-radius:50%; }
+  .action-list li.action-primary::before { background:var(--green); }
+  .action-list li.action-warn::before { background:var(--orange); }
+  .action-list li.action-risk::before { background:var(--red); }
+  .action-list li.action-info::before { background:var(--blue); }
+  .action-list li strong { color:var(--text); font-weight:600; }
+
+  .action-tag-row { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .action-tag { font-size:10px; padding:3px 8px; border-radius:20px; background:var(--bg4); color:var(--text3); border:1px solid var(--border); }
+
+  /* ACUMULADO CARDS */
+  .acum-kpi-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:24px; }
+  @media(max-width:900px){ .acum-kpi-grid { grid-template-columns:repeat(2,1fr); } }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 3px; }
+
+  @media (max-width: 1100px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .charts-row.three { grid-template-columns: 1fr 1fr; }
+    .charts-row.two { grid-template-columns: 1fr; }
+    .main { padding: 20px 16px; }
+    .header { padding: 16px; flex-wrap: wrap; gap: 12px; }
+  }
+  @media (max-width: 700px) {
+    .kpi-grid { grid-template-columns: 1fr 1fr; }
+    .charts-row.three { grid-template-columns: 1fr; }
+    .header-controls { flex-wrap: wrap; }
+    .period-selector { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div class="logo-badge">G</div>
+    <div>
+      <div class="header-title">Dashboard Gipsyy B2B</div>
+      <div class="header-subtitle" id="headerPeriod">Carregando...</div>
+    </div>
+  </div>
+  <div class="header-controls">
+    <div style="display:flex;gap:4px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:4px;">
+      <button class="period-btn active" id="btnMensal" onclick="setViewMode('mensal')" style="font-family:'Inter',sans-serif">Mensal</button>
+      <button class="period-btn" id="btnAcumulado" onclick="setViewMode('acumulado')" style="font-family:'Inter',sans-serif">Acumulado 2026</button>
+      <button class="period-btn" id="btnAcoes" onclick="setViewMode('acoes')" style="font-family:'Inter',sans-serif">Planos de Ação</button>
+    </div>
+    <div class="period-selector" id="periodSelector"></div>
+    <button class="clear-btn" id="clearFilterBtn" onclick="clearPdvFilter()">
+      ✕ Limpar filtro de PDV
+    </button>
+  </div>
+</div>
+
+<div class="filter-banner" id="filterBanner">
+  <span>🔍 Filtrando por PDV:</span>
+  <strong id="filterBannerText"></strong>
+  <span style="color:var(--text3)">— clique em outro PDV para alternar ou use "Limpar filtro" para voltar</span>
+</div>
+
+<div class="main">
+
+<div class="view-section active" id="viewMensal">
+
+  <!-- KPI CARDS -->
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <!-- GRÁFICO EVOLUÇÃO + MIX CLASSES -->
+  <div class="charts-row two" id="row1">
+    <div class="chart-card" id="cardEvol">
+      <div class="chart-header">
+        <div class="chart-title">Evolução da receita líquida — 2025 vs 2026</div>
+      </div>
+      <div class="legend" id="evolLegend">
+        <div class="legend-item"><div class="legend-dot" style="background:#22c55e"></div>2026</div>
+        <div class="legend-item"><div class="legend-dot" style="background:rgba(59,130,246,0.5);border:1px dashed #3b82f6"></div>2025 (base comparativa)</div>
+      </div>
+      <div style="position:relative;height:240px">
+        <canvas id="chartEvol" role="img" aria-label="Comparativo de receita mensal 2025 e 2026">Receita mensal comparativa entre 2025 e 2026.</canvas>
+      </div>
+      <div class="chart-insight" id="evolInsight"></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-header">
+        <div class="chart-title">Mix de classes de serviço — período selecionado</div>
+      </div>
+      <div style="position:relative;height:200px">
+        <canvas id="chartClasses" role="img" aria-label="Mix de classes de serviço por receita">Mix de classes por receita no período selecionado.</canvas>
+      </div>
+      <div id="classesLegend" style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;font-size:11px;"></div>
+      <div class="chart-insight" id="classesInsight"></div>
+    </div>
+  </div>
+
+  <!-- PDV RANKING + VIAÇÕES -->
+  <div class="charts-row two" id="row2">
+    <div class="chart-card">
+      <div class="chart-header">
+        <div class="chart-title">Ranking de pontos de venda — clique para filtrar</div>
+      </div>
+      <table class="pdv-table">
+        <thead>
+          <tr>
+            <th>Ponto de venda</th>
+            <th>Receita</th>
+            <th>Tickets</th>
+            <th>Share</th>
+          </tr>
+        </thead>
+        <tbody id="pdvTableBody"></tbody>
+      </table>
+      <div class="chart-insight" id="pdvInsight"></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-header">
+        <div class="chart-title">Receita por viação — período selecionado</div>
+      </div>
+      <div style="position:relative;" id="viacaoChartWrap">
+        <canvas id="chartViacao" role="img" aria-label="Receita por empresa de transporte">Receita por viação no período selecionado.</canvas>
+      </div>
+      <div class="chart-insight" id="viacaoInsight"></div>
+    </div>
+  </div>
+
+  <!-- MoM TICKET MÉDIO E CANCELAMENTO -->
+  <div class="charts-row two" id="row3">
+    <div class="chart-card">
+      <div class="chart-header">
+        <div class="chart-title">Ticket médio mensal — 2025 vs 2026</div>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--orange)"></div>2026</div>
+        <div class="legend-item"><div class="legend-dot" style="background:rgba(168,85,247,0.4);border:1px dashed #a855f7"></div>2025</div>
+      </div>
+      <div style="position:relative;height:200px">
+        <canvas id="chartTicketMedio" role="img" aria-label="Evolução do ticket médio 2025 vs 2026">Ticket médio mensal comparativo.</canvas>
+      </div>
+      <div class="chart-insight" id="ticketMedioInsight"></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-header">
+        <div class="chart-title">Taxa de cancelamento mensal — 2025 vs 2026</div>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>2026</div>
+        <div class="legend-item"><div class="legend-dot" style="background:rgba(239,68,68,0.25);border:1px dashed #ef4444"></div>2025</div>
+      </div>
+      <div style="position:relative;height:200px">
+        <canvas id="chartCancel" role="img" aria-label="Taxa de cancelamento mensal 2025 vs 2026">Taxa de cancelamento mensal comparativa.</canvas>
+      </div>
+      <div class="chart-insight" id="cancelInsight"></div>
+    </div>
+  </div>
+
+  <!-- GEO: REGIÕES + ROTAS -->
+  <div class="charts-row two" style="margin-top:4px">
+    <div class="chart-card">
+      <div class="chart-header">
+        <div class="chart-title">Receita por região de origem — 2026</div>
+      </div>
+      <div style="position:relative;" id="regChartWrap">
+        <canvas id="chartRegioes" role="img" aria-label="Receita por região de origem">Receita por grande região brasileira no período selecionado.</canvas>
+      </div>
+      <div class="chart-insight" id="regInsight"></div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-header">
+        <div class="chart-title">Top cidades e principais rotas — 2026</div>
+      </div>
+      <div class="tab-toggle">
+        <button class="tab-btn active" id="tabOrigem" onclick="switchGeoTab('origem')">Origem</button>
+        <button class="tab-btn" id="tabDestino" onclick="switchGeoTab('destino')">Destino</button>
+        <button class="tab-btn" id="tabRotas" onclick="switchGeoTab('rotas')">Top rotas</button>
+      </div>
+
+      <div class="geo-section visible" id="geoOrigem">
+        <div style="position:relative;" id="origemChartWrap">
+          <canvas id="chartOrigem" role="img" aria-label="Top cidades de origem por receita">Cidades de origem com maior receita no período.</canvas>
+        </div>
+      </div>
+      <div class="geo-section" id="geoDestino">
+        <div style="position:relative;" id="destinoChartWrap">
+          <canvas id="chartDestino" role="img" aria-label="Top cidades de destino por receita">Cidades de destino com maior receita no período.</canvas>
+        </div>
+      </div>
+      <div class="geo-section" id="geoRotas">
+        <div style="overflow-y:auto; max-height:320px;">
+          <table class="rota-table">
+            <thead>
+              <tr>
+                <th>Rota</th>
+                <th>Viação</th>
+                <th>Receita</th>
+                <th>Tickets</th>
+              </tr>
+            </thead>
+            <tbody id="rotasTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="chart-insight" id="geoInsight"></div>
+    </div>
+  </div>
+
+</div><!-- end viewMensal -->
+
+<!-- ==================== ACUMULADO 2026 ==================== -->
+<div class="view-section" id="viewAcumulado">
+
+  <div class="acum-kpi-grid" id="acumKpiGrid"></div>
+
+  <div class="charts-row two">
+    <div class="chart-card">
+      <div class="chart-header">
+        <div class="chart-title">Evolução mensal — receita acumulada 2025 vs 2026</div>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#22c55e"></div>2026 (Jan–Jun/22)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:rgba(59,130,246,0.5);border:1px dashed #3b82f6"></div>2025 (mesmo período)</div>
+      </div>
+      <div style="position:relative;height:240px">
+        <canvas id="chartAcumEvol" role="img" aria-label="Evolução mensal acumulada 2025 vs 2026">Receita mensal comparativa 2025 e 2026.</canvas>
+      </div>
+      <div class="chart-insight" id="acumEvolInsight"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-header">
+        <div class="chart-title">Mix de classes — acumulado Jan–Jun 2026</div>
+      </div>
+      <div style="position:relative;height:200px">
+        <canvas id="chartAcumClasses" role="img" aria-label="Mix de classes acumulado 2026">Mix de classes de serviço no acumulado 2026.</canvas>
+      </div>
+      <div id="acumClassesLegend" style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;font-size:11px;"></div>
+      <div class="chart-insight" id="acumClassesInsight"></div>
+    </div>
+  </div>
+
+  <div class="charts-row two" style="margin-top:4px">
+    <div class="chart-card">
+      <div class="chart-header">
+        <div class="chart-title">Ranking de PDVs — acumulado Jan–Jun 2026</div>
+      </div>
+      <table class="pdv-table">
+        <thead>
+          <tr>
+            <th>Ponto de venda</th>
+            <th>Receita</th>
+            <th>Tickets</th>
+            <th>TM</th>
+            <th>Cancel.</th>
+            <th>YoY</th>
+          </tr>
+        </thead>
+        <tbody id="acumPdvBody"></tbody>
+      </table>
+      <div class="chart-insight" id="acumPdvInsight"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-header">
+        <div class="chart-title">Receita por região — acumulado 2026</div>
+      </div>
+      <div style="position:relative;" id="acumRegWrap">
+        <canvas id="chartAcumReg" role="img" aria-label="Receita por região acumulado 2026">Regiões por receita no acumulado 2026.</canvas>
+      </div>
+      <div class="chart-insight" id="acumRegInsight"></div>
+    </div>
+  </div>
+
+</div><!-- end viewAcumulado -->
+
+<!-- ==================== PLANOS DE AÇÃO ==================== -->
+<div class="view-section" id="viewAcoes">
+
+  <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:20px 24px;margin-bottom:20px;">
+    <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px;">Planos de ação por ponto de venda — base acumulada Jan–Jun 2026</div>
+    <div style="font-size:12px;color:var(--text2);line-height:1.6;">Análise estratégica individual construída a partir dos dados reais de receita, ticket médio, taxa de cancelamento e variação YoY de cada PDV. Prioridade definida com base no impacto de receita e nos principais sinais de risco ou oportunidade identificados. <strong style="color:var(--orange)">Restrição vigente:</strong> não há abertura de novos PDVs. O foco é maximizar desempenho e engajamento da base atual.</div>
+  </div>
+
+  <div class="pdv-action-grid" id="actionGrid"></div>
+
+</div><!-- end viewAcoes -->
+
+</div><!-- end .main -->
+
+<div class="footer">
+  Dados reais extraídos dos relatórios de vendas Gipsyy B2B &nbsp;|&nbsp; 2025: Jan–Dez &nbsp;|&nbsp; 2026: Jan–24 Jun &nbsp;|&nbsp; Atualizado em 25/06/2026
+</div>
+
+<script>
+// ===================== DADOS REAIS =====================
+const RAW = {"data_2025":{"1":{"receita":41149.17,"tickets":170,"ticket_medio":243.37,"taxa_cancel":4.0,"cancelamentos":7,"devolvido":2131.02,"pdv":[{"Ponto de Venda":"AG B2B GIPSYY - ANCORADOURO TURISMO","receita":19149.5,"tickets":68,"pdv_clean":"ANCORADOURO TURISMO"},{"Ponto de Venda":"AG B2B GIPSYY - CONFIANÇA","receita":16814.75,"tickets":90,"pdv_clean":"CONFIANÇA"},{"Ponto de Venda":"AG B2B GIPSYY - TAILOR TRAVEL CONSOLIDADORA","receita":3233.85,"tickets":7,"pdv_clean":"TAILOR TRAVEL CONSOLIDADORA"},{"Ponto de Venda":"AG B2B GIPSYY - TYLLER","receita":1951.07,"tickets":5,"pdv_clean":"TYLLER"}],"viacao":[{"Empresa":"Guanabara","receita":14172.43,"tickets":51},{"Empresa":"Real Expresso","receita":7742.9,"tickets":23},{"Empresa":"Util","receita":6803.86,"tickets":32},{"Empresa":"Rapido Federal","receita":6234.33,"tickets":20},{"Empresa":"Viação Total","receita":1872.68,"tickets":6},{"Empresa":"Viacao Cometa S A","receita":1499.02,"tickets":14},{"Empresa":"Auto Viacao 1001 Ltda","receita":1460.3,"tickets":16},{"Empresa":"Sampaio","receita":1181.85,"tickets":4},{"Empresa":"Viação Motta","receita":309.6,"tickets":2},{"Empresa":"Brisa","receita":95.72,"tickets":2}],"classes":[{"Classe Serviço":"SEMI LEITO","receita":13038.95},{"Classe Serviço":"EXECUTIVO","receita":11485.69},{"Classe Serviço":"LEITO","receita":9875.55},{"Classe Serviço":"CONVENCIONAL","receita":3720.05},{"Classe Serviço":"LEITO INDIVIDUAL","receita":2982.38},{"Classe Serviço":"CAMA","receita":270.07}]},"2":{"receita":51874.79,"tickets":186,"ticket_medio":282.98,"taxa_cancel":11.0,"cancelamentos":23,"devolvido":5347.11,"pdv":[{"Ponto de Venda":"AG B2B GIPSYY - ANCORADOURO TURISMO","receita":30927.27,"tickets":97,"pdv_clean":"ANCORADOURO TURISMO"},{"Ponto de Venda":"AG B2B GIPSYY - CONFIANÇA","receita":16611.69,"tickets":75,"pdv_clean":"CONFIANÇA"},{"Ponto de Venda":"AG B2B GIPSYY - AERTICKET","receita":1642.36,"tickets":4,"pdv_clean":"AERTICKET"},{"Ponto de Venda":"AG B2B GIPSYY - TYLLER","receita":1513.95,"tickets":5,"pdv_clean":"TYLLER"},{"Ponto de Venda":"AG B2B GIPSYY - ITAPARICA OPERADORA","receita":1020.5,"tickets":4,"pdv_clean":"ITAPARICA OPERADORA"},{"Ponto de Venda":"AG B2B GIPSYY - TAILOR TRAVEL CONSOLIDADORA","receita":159.02,"tickets":1,"pdv_clean":"TAILOR TRAVEL CONSOLIDADORA"},{"Ponto de Venda":"WOOBA","receita":0.0,"tickets":0,"pdv_clean":"WOOBA"}],"viacao":[{"Empresa":"Guanabara","receita":26513.85,"tickets":74},{"Empresa":"Util","receita":9022.4,"tickets":35},{"Empresa":"Real Expresso","receita":5846.06,"tickets":23},{"Empresa":"Viacao Cometa S A","receita":3017.77,"tickets":18},{"Empresa":"Rapido Federal","receita":2353.35,"tickets":13},{"Empresa":"Auto Viacao Catarinense Ltda","receita":1908.69,"tickets":7},{"Empresa":"Auto Viacao 1001 Ltda","receita":1647.69,"tickets":8},{"Empresa":"Viação Total","receita":786.88,"tickets":2},{"Empresa":"Andorinha","receita":519.19,"tickets":1},{"Empresa":"Rapido Ribeirao Preto Ltda","receita":368.52,"tickets":2},{"Empresa":"Expresso Do Sul S A","receita":347.96,"tickets":2},{"Empresa":"Viação Motta","receita":301.45,"tickets":1}],"classes":[{"Classe Serviço":"EXECUTIVO","receita":17073.06},{"Classe Serviço":"SEMI LEITO","receita":12928.72},{"Classe Serviço":"LEITO","receita":9182.34},{"Classe Serviço":"LEITO INDIVIDUAL","receita":6303.79},{"Classe Serviço":"CONVENCIONAL","receita":3593.16},{"Classe Serviço":"CAMA","receita":2917.63},{"Classe Serviço":"A","receita":388.56},{"Classe Serviço":"SEMI LEITO +CONFORTO","receita":246.55}]},"3":{"receita":38734.65,"tickets":152,"ticket_medio":249.6,"taxa_cancel":24.4,"cancelamentos":49,"devolvido":5610.76,"pdv":[{"Ponto de Venda":"AG B2B GIPSYY - ANCORADOURO TURISMO","receita":21941.84,"tickets":79,"pdv_clean":"ANCORADOURO TURISMO"},{"Ponto de Venda":"AG B2B GIPSYY - TYLLER","receita":4968.03,"tickets":18,"pdv_clean":"TYLLER"},{"Ponto de Venda":"AG B2B GIPSYY - SAKURA CONSOLIDADORA","receita":4400.55,"tickets":19,"pdv_clean":"SAKURA CONSOLIDADORA"},{"Ponto de Venda":"AG B2B GIPSYY - CONFIANÇA","receita":4303.63,"tickets":19,"pdv_clean":"CONFIANÇA"},{"Ponto de Venda":"AG B2B GIPSYY - TAILOR TRAVEL CONSOLIDADORA","receita":1722.26,"tickets":8,"pdv_clean":"TAILOR TRAVEL CONSOLIDADORA"},{"Ponto de Venda":"AG B2B GIPSYY - CONEXAO PRAIA","receita":1398.34,"tickets":9,"pdv_clean":"CONEXAO PRAIA"},{"Ponto de Venda":"AG B2B GIPSYY - ITAPARICA OPERADORA","receita":0.0,"tickets":0,"pdv_clean":"ITAPARICA OPERADORA"},{"Ponto de Venda":"WOOBA","receita":0.0,"tickets":0,"pdv_clean":"WOOBA"}],"viacao":[{"Empresa":"Guanabara","receita":13779.5,"tickets":42},{"Empresa":"Auto Viacao Catarinense Ltda","receita":4458.4,"tickets":18},{"Empresa":"Auto Viacao 1001 Ltda","receita":4017.46,"tickets":16},{"Empresa":"Real Expresso","receita":3362.39,"tickets":22},{"Empresa":"Viacao Cometa S A","receita":2977.17,"tickets":16},{"Empresa":"Util","receita":2800.47,"tickets":16},{"Empresa":"Rapido Federal","receita":2582.88,"tickets":6},{"Empresa":"Expresso Do Sul S A","receita":2189.36,"tickets":7},{"Empresa":"Sampaio","receita":1014.95,"tickets":6},{"Empresa":"Rapido Ribeirao Preto Ltda","receita":382.36,"tickets":2},{"Empresa":"Andorinha","receita":373.75,"tickets":1}],"classes":[{"Classe Serviço":"SEMI LEITO","receita":12889.32},{"Classe Serviço":"EXECUTIVO","receita":7996.29},{"Classe Serviço":"CAMA","receita":7889.43},{"Classe Serviço":"LEITO","receita":4463.08},{"Classe Serviço":"CONVENCIONAL","receita":3133.57},{"Classe Serviço":"LEITO INDIVIDUAL","receita":1434.54},{"Classe Serviço":"LEITO PREMIUM","receita":132.46}]},"4":{"receita":52848.49,"tickets":203,"ticket_medio":264.02,"taxa_cancel":13.2,"cancelamentos":31,"devolvido":4352.04,"pdv":[{"Ponto de Venda":"AG B2B GIPSYY - ANCORADOURO TURISMO","receita":25245.08,"tickets":77,"pdv_clean":"ANCORADOURO TURISMO"},{"Ponto de Venda":"AG B2B GIPSYY - CONFIANÇA","receita":14126.79,"tickets":60,"pdv_clean":"CONFIANÇA"},{"Ponto de Venda":"AG B2B GIPSYY - CONEXAO PRAIA","receita":4111.04,"tickets":26,"pdv_clean":"CONEXAO PRAIA"},{"Ponto de Venda":"AG B2B GIPSYY - SAKURA CONSOLIDADORA","receita":3408.74,"tickets":17,"pdv_clean":"SAKURA CONSOLIDADORA"},{"Ponto de Venda":"AG B2B GIPSYY - PREMIER TURISMO","receita":3369.85,"tickets":16,"pdv_clean":"PREMIER TURISMO"},{"Ponto de Venda":"AG B2B GIPSYY - TAILOR TRAVEL CONSOLIDADORA","receita":1549.91,"tickets":5,"pdv_clean":"TAILOR TRAVEL CONSOLIDADORA"},{"Ponto de Venda":"AG B2B GIPSYY - TYLLER","receita":1037.08,"tickets":2,"pdv_clean":"TYLLER"},{"Ponto de Venda":"AG B2B GIPISYY - ALFA TRAVEL","receita":0.0,"tickets":0,"pdv_clean":"ALFA TRAVEL"},{"Ponto de Venda":"AG B2B GIPSYY - ITAPARICA OPERADORA","receita":0.0,"tickets":0,"pdv_clean":"ITAPARICA OPERADORA"},{"Ponto de Venda":"AG B2B GIPSYY - BRT OPERADORA","receita":0.0,"tickets":0,"pdv_clean":"BRT OPERADORA"}],"viacao":[{"Empresa":"Guanabara","receita":22319.01,"tickets":77},{"Empresa":"Util","receita":11908.63,"tickets":60},{"Empresa":"Real Expresso","receita":6055.46,"tickets":17},{"Empresa":"Auto Viacao Catarinense Ltda","receita":2816.23,"tickets":8},{"Empresa":"Viacao Cometa S A","receita":2702.05,"tickets":11},{"Empresa":"Rapido Federal","receita":2329.21,"tickets":7},{"Empresa":"Expresso Do Sul S A","receita":2218.65,"tickets":5},{"Empresa":"Auto Viacao 1001 Ltda","receita":1844.47,"tickets":9},{"Empresa":"Sampaio","receita":1136.65,"tickets":7},{"Empresa":"Rapido Ribeirao Preto Ltda","receita":187.43,"tickets":1},{"Empresa":"Brisa","receita":78.65,"tickets":1}],"classes":[{"Classe Serviço":"SEMI LEITO","receita":17021.91},{"Classe Serviço":"LEITO","receita":12002.01},{"Classe Serviço":"EXECUTIVO","receita":10131.25},{"Classe Serviço":"CAMA","receita":7638.78},{"Classe Serviço":"SEMI LEITO +CONFORTO","receita":3265.41},{"Classe Serviço":"LEITO INDIVIDUAL","receita":2522.38},{"Classe Serviço":"CONVENCIONAL","receita":1014.7}]},"5":{"receita":98407.25,"tickets":417,"ticket_medio":235.07,"taxa_cancel":10.7,"cancelamentos":50,"devolvido":6153.37,"pdv":[{"Ponto de Venda":"AG B2B GIPSYY - ANCORADOURO TURISMO","receita":39105.11,"tickets":142,"pdv_clean":"ANCORADOURO TURISMO"},{"Ponto de Venda":"AG B2B GIPSYY - BRT OPERADORA","receita":31146.45,"tickets":121,"pdv_clean":"BRT OPERADORA"},{"Ponto de Venda":"AG B2B GIPSYY - CONFIANÇA","receita":9231.2,"tickets":48,"pdv_clean":"CONFIANÇA"},{"Ponto de Venda":"AG B2B GIPSYY - PREMIER TURISMO","receita":6061.87,"tickets":26,"pdv_clean":"PREMIER TURISMO"},{"Ponto de Venda":"AG B2B GIPSYY - SAKURA CONSOLIDADORA","receita":5599.83,"tickets":28,"pdv_clean":"SAKURA CONSOLIDADORA"},{"Ponto de Venda":"AG B2B GIPSYY - CONEXAO PRAIA","receita":5504.5,"tickets":36,"pdv_clean":"CONEXAO PRAIA"},{"Ponto de Venda":"AG B2B GIPSYY - TAILOR TRAVEL CONSOLIDADORA","receita":730.96,"tickets":5,"pdv_clean":"TAILOR TRAVEL CONSOLIDADORA"},{"Ponto de Venda":"AG B2B GIPSYY - TYLLER","receita":716.52,"tickets":8,"pdv_clean":"TYLLER"},{"Ponto de Venda":"AG B2B GIPSYY - BERLIN TURISMO","receita":172.46,"tickets":1,"pdv_clean":"BERLIN TURISMO"},{"Ponto de Venda":"Envision","receita":138.35,"tickets":2,"pdv_clean":"Envision"},{"Ponto de Venda":"AG B2B GIPSYY - ACESSO PERSONAL TRAVEL","receita":0.0,"tickets":0,"pdv_clean":"ACESSO PERSONAL TRAVEL"},{"Ponto de Venda":"AG B2B GIPSYY - FRT CONSOLIDADORA","receita":0.0,"tickets":0,"pdv_clean":"FRT CONSOLIDADORA"},{"Ponto de Venda":"AG B2B GIPSYY - WSC TURISMO","receita":0.0,"tickets":0,"pdv_clean":"WSC TURISMO"}],"viacao":[{"Empresa":"Guanabara","receita":51428.92,"tickets":183},{"Empresa":"Util","receita":20581.0,"tickets":98},{"Empresa":"Real Expresso","receita":9327.07,"tickets":43},{"Empresa":"Viacao Cometa S A","receita":3861.04,"tickets":23},{"Empresa":"Sampaio","receita":3067.64,"tickets":22},{"Empresa":"Auto Viacao Catarinense Ltda","receita":2686.86,"tickets":14},{"Empresa":"Rapido Federal","receita":2295.07,"tickets":11},{"Empresa":"Viação Total","receita":1950.97,"tickets":5},{"Empresa":"Expresso Do Sul S A","receita":1412.38,"tickets":6},{"Empresa":"Auto Viacao 1001 Ltda","receita":1305.36,"tickets":10},{"Empresa":"Brisa","receita":108.19,"tickets":2}],"classes":[{"Classe Serviço":"SEMI LEITO","receita":53350.3},{"Classe Serviço":"LEITO","receita":17914.08},{"Classe Serviço":"EXECUTIVO","receita":13160.48},{"Classe Serviço":"CAMA","receita":4343.93},{"Classe Serviço":"CONVENCIONAL","receita":4307.97},{"Classe Serviço":"LEITO INDIVIDUAL","receita":2960.96},{"Classe Serviço":"LEITO PREMIUM","receita":1167.3},{"Classe Serviço":"SEMI LEITO +CONFORTO","receita":660.64},{"Classe Serviço":"AC","receita":158.84}]},"6":{"receita":99403.93,"tickets":430,"ticket_medio":229.54,"taxa_cancel":15.7,"cancelamentos":80,"devolvido":9970.9,"pdv":[{"Ponto de Venda":"AG B2B GIPSYY - BRT OPERADORA","receita":34859.09,"tickets":125,"pdv_clean":"BRT OPERADORA"},{"Ponto de Venda":"AG B2B GIPSYY - ANCORADOURO TURISMO","receita":25155.75,"tickets":89,"pdv_clean":"ANCORADOURO TURISMO"},{"Ponto de Venda":"AG B2B GIPSYY - INOVVE TURISMO","receita":22252.2,"tickets":130,"pdv_clean":"INOVVE TURISMO"},{"Ponto de Venda":"AG B2B GIPSYY - CONEXAO PRAIA","receita":5728.43,"tickets":34,"pdv_clean":"CONEXAO PRAIA"},{"Ponto de Venda":"AG B2B GIPSYY - SAKURA CONSOLIDADORA","receita":3025.93,"tickets":15,"pdv_clean":"SAKURA CONSOLIDADORA"},{"Ponto de Venda":"AG B2B GIPSYY - CONFIANÇA","receita":2953.16,"tickets":8,"pdv_clean":"CONFIANÇA"},{"Ponto de Venda":"AG B2B GIPSYY - TAILOR TRAVEL CONSOLIDADORA","receita":2654.29,"tickets":11,"pdv_clean":"TAILOR TRAVEL CONSOLIDADORA"},{"Ponto de Venda":"AG B2B GIPSYY - PREMIER TURISMO","receita":1810.65,"tickets":10,"pdv_clean":"PREMIER TURISMO"},{"Ponto de Venda":"AG B2B GIPSYY - TYLLER","receita":755.85,"tickets":5,"pdv_clean":"TYLLER"},{"Ponto de Venda":"AG B2B GIPSYY - FRT CONSOLIDADORA","receita":139.46,"tickets":2,"pdv_clean":"FRT CONSOLIDADORA"},{"Ponto de Venda":"Envision","receita":69.12,"tickets":1,"pdv_clean":"Envision"},{"Ponto de Venda":"AG B2B GIPSYY - ECOS TURISMO","receita":0.0,"tickets":0,"pdv_clean":"ECOS TURISMO"},{"Ponto de Venda":"AG B2B GIPSYY - PRIMUS TURISMO","receita":0.0,"tickets":0,"pdv_clean":"PRIMUS TURISMO"}],"viacao":[{"Empresa":"Guanabara","receita":60047.72,"tickets":251},{"Empresa":"Util","receita":16507.76,"tickets":85},{"Empresa":"Real Expresso","receita":10593.8,"tickets":45},{"Empresa":"Rapido Federal","receita":3722.47,"tickets":10},{"Empresa":"Viacao Cometa S A","receita":2537.18,"tickets":14},{"Empresa":"Sampaio","receita":1593.7,"tickets":8},{"Empresa":"Auto Viacao Catarinense Ltda","receita":1097.81,"tickets":5},{"Empresa":"Viação Total","receita":971.75,"tickets":4},{"Empresa":"Auto Viacao 1001 Ltda","receita":885.26,"tickets":5},{"Empresa":"Viação Motta","receita":564.76,"tickets":2},{"Empresa":"Rapido Ribeirao Preto Ltda","receita":180.66,"tickets":1}],"classes":[{"Classe Serviço":"SEMI LEITO","receita":39190.08},{"Classe Serviço":"EXECUTIVO","receita":32821.91},{"Classe Serviço":"LEITO","receita":14683.66},{"Classe Serviço":"CONVENCIONAL","receita":3710.51},{"Classe Serviço":"CAMA","receita":3664.45},{"Classe Serviço":"LEITO INDIVIDUAL","receita":2215.94},{"Classe Serviço":"SEMI LEITO +CONFORTO","receita":1219.41},{"Classe Serviço":"LEITO PREMIUM","receita":1002.28},{"Classe Serviço":"AC","receita":194.63}]},"7":{"receita":181994.89,"tickets":677,"ticket_medio":266.1,"taxa_cancel":28.8,"cancelamentos":274,"devolvido":58854.21,"pdv":[{"Ponto de Venda":"AG B2B GIPSYY - BRT OPERADORA","receita":60690.09,"tickets":209,"pdv_clean":"BRT OPERADORA"},{"Ponto de Venda":"AG B2B GIPSYY - ANCORADOURO TURISMO","receita":26003.67,"tickets":91,"pdv_clean":"ANCORADOURO TURISMO"},{"Ponto de Venda":"AG B2B GIPSYY - CONEXAO PRAIA","receita":25973.36,"tickets":96,"pdv_clean":"CONEXAO PRAIA"},{"Ponto de Venda":"AG B2B GIPSYY - SAKURA CONSOLIDADORA","receita":22405.17,"tickets":65,"pdv_clean":"SAKURA CONSOLIDADORA"},{"Ponto de Venda":"AG B2B GIPSYY - INOVVE TURISMO","receita":22148.46,"tickets":121,"pdv_clean":"INOVVE TURISMO"},{"Ponto de Venda":"AG B2B GIPSYY - CONFIANÇA","receita":17324.77,"tickets":56,"pdv_clean":"CONFIANÇA"},{"Ponto de Venda":"AG B2B GIPISYY - ALFA TRAVEL","receita":3454.33,"tickets":10,"pdv_clean":"ALFA TRAVEL"},{"Ponto de Venda":"AG B2B GIPSYY - TAILOR TRAVEL CONSOLIDADORA","receita":1801.76,"tickets":13,"pdv_clean":"TAILOR TRAVEL CONSOLIDADORA"},{"Ponto de Venda":"AG B2B GIPSYY - TYLLER","receita":1757.42,"tickets":12,"pdv_clean":"TYLLER"},{"Ponto de Venda":"AG B2B GIPSYY - PREMIER TURISMO","receita":973.5,"tickets":1,"pdv_clean":"PREMIER TURISMO"},{"Ponto de Venda":"AG B2B GIPSYY - ECOS TURISMO","receita":455.2,"tickets":1,"pdv_clean":"ECOS TURISMO"},{"Ponto de Venda":"AG B2B GIPSYY - VERMARI BUSINESS TRAVEL","receita":390.24,"tickets":2,"pdv_clean":"VERMARI BUSINESS TRAVEL"},{"Ponto de Venda":"AGENCIA WOOBA","receita":0.0,"tickets":0,"pdv_clean":"AGENCIA WOOBA"},{"Ponto de Venda":"AG B2B GIPISYY - LIBERT ITER / MARAFON","receita":0.0,"tickets":0,"pdv_clean":"LIBERT ITER / MARAFON"},{"Ponto de Venda":"WOOBA","receita":0.0,"tickets":0,"pdv_clean":"WOOBA"},{"Ponto de Venda":"AG B2B GIPSYY - ACESSO PERSONAL TRAVEL","receita":-1383.08,"tickets":0,"pdv_clean":"ACESSO PERSONAL TRAVEL"}],"viacao":[{"Empresa":"Guanabara","receita":72066.42,"tickets":302},{"Empresa":"Util","receita":36112.38,"tickets":133},{"Empresa":"Real Expresso","receita":33664.38,"tickets":102},{"Empresa":"Rapido Federal","receita":22825.58,"tickets":58},{"Empresa":"Viacao Cometa S A","receita":4467.83,"tickets":24},{"Empresa":"Auto Viacao Catarinense Ltda","receita":3845.08,"tickets":25},{"Empresa":"Expresso Do Sul S A","receita":2037.34,"tickets":8},{"Empresa":"Sampaio","receita":1697.66,"tickets":7},{"Empresa":"Auto Viacao 1001 Ltda","receita":1648.02,"tickets":10},{"Empresa":"Viação Total","receita":1532.42,"tickets":5},{"Empresa":"Brisa","receita":253.08,"tickets":3}],"classes":[{"Classe Serviço":"SEMI LEITO","receita":76664.25},{"Classe Serviço":"EXECUTIVO","receita":39733.51},{"Classe Serviço":"LEITO","receita":29477.31},{"Classe Serviço":"CONVENCIONAL","receita":13664.51},{"Classe Serviço":"CAMA","receita":8255.83},{"Classe Serviço":"LEITO INDIVIDUAL","receita":4789.44},{"Classe Serviço":"SEMI LEITO +CONFORTO","receita":4164.46},{"Classe Serviço":"LEITO PREMIUM","receita":2838.62},{"Classe Serviço":"A","receita":356.44},{"Classe Serviço":"AC","receita":205.82}]},"8":{"receita":177238.56,"tickets":612,"ticket_medio":290.78,"taxa_cancel":13.1,"cancelamentos":92,"devolvido":15292.25,"pdv":[{"Ponto de Venda":"AG B2B GIPSYY - ANCORADOURO TURISMO","receita":56313.98,"tickets":180,"pdv_clean":"ANCORADOURO TURISMO"},{"Ponto de Venda":"AG B2B GIPSYY - BRT OPERADORA","receita":54134.23,"tickets":181,"pdv_clean":"BRT OPERADORA"},{"Ponto de Venda":"AG B2B GIPSYY - SAKURA CONSOLIDADORA","receita":29349.11,"tickets":102,"pdv_clean":"SAKURA CONSOLIDADORA"},{"Ponto de Venda":"AG B2B GIPSYY - CONFIANÇA","receita":24044.01,"tickets":84,"pdv_clean":"CONFIANÇA"},{"Ponto de Venda":"AG B2B GIPSYY - TYLLER","receita":4775.94,"tickets":28,"pdv_clean":"TYLLER"},{"Ponto de Venda":"AG B2B GIPSYY - CONEXAO PRAIA","receita":2577.1,"tickets":14,"pdv_clean":"CONEXAO PRAIA"},{"Ponto de Venda":"AG B2B GIPSYY - TAILOR TRAVEL CONSOLIDADORA","receita":2021.01,"tickets":11,"pdv_clean":"TAILOR TRAVEL CONSOLIDADORA"},{"Ponto de Venda":"AG B2B GIPSYY - FRT CONSOLIDADORA","receita":1886.02,"tickets":4,"pdv_clean":"FRT CONSOLIDADORA"},{"Ponto de Venda":"AG B2B GIPSYY - VISION TRAVEL","receita":892.14,"tickets":2,"pdv_clean":"VISION TRAVEL"},{"Ponto de Venda":"AG B2B GIPSYY - PREMIER TURISMO","receita":501.08,"tickets":2,"pdv_clean":"PREMIER TURISMO"},{"Ponto de Venda":"AG B2B GIPSYY - AERTICKET","receita":494.45,"tickets":2,"pdv_clean":"AERTICKET"},{"Ponto de Venda":"AG B2B GIPSYY - ECOS TURISMO","receita":249.49,"tickets":2,"pdv_clean":"ECOS TURISMO"},{"Ponto de Venda":"AG B2B GIPISYY - ALFA TRAVEL","receita":0.0,"tickets":0,"pdv_clean":"ALFA TRAVEL"}],"viacao":[{"Empresa":"Guanabara","receita":63783.83,"tickets":197},{"Empresa":"Rapido Federal","receita":34779.31,"tickets":91},{"Empresa":"Real Expresso","receita":27018.78,"tickets":97},{"Empresa":"Util","receita":20222.59,"tickets":77},{"Empresa":"Auto Viacao Catarinense Ltda","receita":12201.14,"tickets":50},{"Empresa":"Viacao Cometa S A","receita":9987.74,"tickets":47},{"Empresa":"Sampaio","receita":3019.47,"tickets":21},{"Empresa":"Expresso Do Sul S A","receita":2100.86,"tickets":7},{"Empresa":"Auto Viacao 1001 Ltda","receita":1769.52,"tickets":10},{"Empresa":"Viação Total","receita":946.3,"tickets":3},{"Empresa":"Rapido Ribeirao Preto Ltda","receita":734.77,"tickets":4},{"Empresa":"Viação Motta","receita":575.0,"tickets":1},{"Empresa":"Brisa","receita":556.51,"tickets":6},{"Empresa":"Andorinha","receita":262.47,"tickets":1}],"classes":[{"Classe Serviço":"SEMI LEITO","receita":73295.98},{"Classe Serviço":"LEITO","receita":32460.08},{"Classe Serviço":"EXECUTIVO","receita":24139.24},{"Classe Serviço":"CONVENCIONAL","receita":22986.76},{"Classe Serviço":"CAMA","receita":16252.59},{"Classe Serviço":"LEITO INDIVIDUAL","receita":4489.0},{"Classe Serviço":"LEITO PREMIUM","receita":3547.15},{"Classe Serviço":"SEMI LEITO +CONFORTO","receita":483.21},{"Classe Serviço":"CAMA INDIVIDUAL","receita":262.47},{"Classe Serviço":"A","receita":41.81}]},"9":{"receita":372698.71,"tickets":1333,"ticket_medio":276.94,"taxa_cancel":15.8,"cancelamentos":250,"devolvido":37323.09,"pdv":[{"Ponto de Venda":"AG B2B GIPSYY - BRT OPERADORA","receita":95807.11,"tickets":304,"pdv_clean":"BRT OPERADORA"},{"Ponto de Venda":"AG B2B GIPSYY - ANCORADOURO TURISMO","receita":67459.55,"tickets":216,"pdv_clean":"ANCORADOURO TURISMO"},{"Ponto de Venda":"AG B2B GIPSYY - INOVVE TURISMO","receita":61068.12,"tickets":356,"pdv_clean":"INOVVE TURISMO"},{"Ponto de Venda":"AG B2B GIPSYY - SAKURA CONSOLIDADORA","receita":56625.47,"tickets":181,"pdv_clean":"SAKURA CONSOLIDADORA"},{"Ponto de Venda":"AG B2B GIPSYY - CONFIANÇA","receita":29269.96,"tickets":88,"pdv_clean":"CONFIANÇA"},{"Ponto de Venda":"AG B2B GIPSYY - TAILOR TRAVEL CONSOLIDADORA","receita":25851.97,"tickets":61,"pdv_clean":"TAILOR TRAVEL CONSOLIDADORA"},{"Ponto de Venda":"AG B2B GIPSYY - CONEXAO PRAIA","receita":19337.58,"tickets":61,"pdv_clean":"CONEXAO PRAIA"},{"Ponto de Venda":"AG B2B GIPSYY - FRT CONSOLIDADORA","receita":6739.27,"tickets":15,"pdv_clean":"FRT CONSOLIDADORA"},{"Ponto de Venda":"AG B2B GIPSYY - TYLLER","receita":3533.82,"tickets":20,"pdv_clean":"TYLLER"},{"Ponto de Venda":"AG B2B GIPSYY - VERMARI BUSINESS TRAVEL","receita":3069.91,"tickets":16,"pdv_clean":"VERMARI BUSINESS TRAVEL"},{"Ponto de Venda":"AG B2B GIPSYY - FILHO TURISMO","receita":2279.38,"tickets":7,"pdv_clean":"FILHO TURISMO"},{"Ponto de Venda":"AG B2B GIPSYY - VISION TRAVEL","receita":839.9,"tickets":5,"pdv_clean":"VISION TRAVEL"},{"Ponto de Venda":"AG B2B GIPISYY - CLUBHOUSE VIAGENS - GO - BLOQ/24 - Desbloq 09.25","receita":425.25,"tickets":1,"pdv_clean":"CLUBHOUSE VIAGENS - GO - BLOQ/24 - Desbloq 09.25"},{"Ponto de Venda":"AG B2B GIPSYY - PREMIER TURISMO","receita":205.45,"tickets":1,"pdv_clean":"PREMIER TURISMO"},{"Ponto de Venda":"AG B2B GIPISYY - ALFA TRAVEL","receita":185.97,"tickets":1,"pdv_clean":"ALFA TRAVEL"},{"Ponto de Venda":"AG B2B GIPSYY - AEROTUR SERVIÇOS DE VIAGENS","receita":0.0,"tickets":0,"pdv_clean":"AEROTUR SERVIÇOS DE VIAGENS"},{"Ponto de Venda":"AG B2B GIPSYY - BUTTERFLY TOUR","receita":0.0,"tickets":0,"pdv_clean":"BUTTERFLY TOUR"},{"Ponto de Venda":"AG B2B GIPSYY - SALINAS TOUR","receita":0.0,"tickets":0,"pdv_clean":"SALINAS TOUR"},{"Ponto de Venda":"AG B2B GIPSYY - PRIMUS TURISMO","receita":0.0,"tickets":0,"pdv_clean":"PRIMUS TURISMO"}],"viacao":[{"Empresa":"Guanabara","receita":169703.56,"tickets":696},{"Empresa":"Rapido Federal","receita":67273.32,"tickets":180},{"Empresa":"Util","receita":49405.04,"tickets":147},{"Empresa":"Real Expresso","receita":32812.0,"tickets":94},{"Empresa":"Auto Viacao Catarinense Ltda","receita":19203.06,"tickets":71},{"Empresa":"Viacao Cometa S A","receita":13270.75,"tickets":55},{"Empresa":"Auto Viacao 1001 Ltda","receita":7267.71,"tickets":43},{"Empresa":"Viação Total","receita":2849.8,"tickets":13},{"Empresa":"Viação Motta","receita":2683.21,"tickets":8},{"Empresa":"Sampaio","receita":2632.53,"tickets":17},{"Empresa":"Expresso Do Sul S A","receita":1883.58,"tickets":6},{"Empresa":"Brisa","receita":103.46,"tickets":2},{"Empresa":"Wemobi","receita":79.08,"tickets":1}],"classes":[{"Classe Serviço":"SEMI LEITO","receita":149384.29},{"Classe Serviço":"EXECUTIVO","receita":83220.92},{"Classe Serviço":"LEITO","receita":49952.76},{"Classe Serviço":"CONVENCIONAL","receita":49756.71},{"Classe Serviço":"CAMA","receita":22765.68},{"Classe Serviço":"SEMI LEITO +CONFORTO","receita":5935.36},{"Classe Serviço":"LEITO INDIVIDUAL","receita":4460.09},{"Classe Serviço":"LEITO PREMIUM","receita":3600.07},{"Classe Serviço":"AC","receita":91.22}]},"10":{"receita":313979.52,"tickets":1306,"ticket_medio":241.2,"taxa_cancel":18.6,"cancelamentos":299,"devolvido":54336.15,"pdv":[{"Ponto de Venda":"AG B2B GIPSYY - BRT OPERADORA","receita":74867.95,"tickets":311,"pdv_clean":"BRT OPERADORA"},{"Ponto de Venda":"AG B2B GIPSYY - INOVVE TURISMO","receita":70164.78,"tickets":409,"pdv_clean":"INOVVE TURISMO"},{"Ponto de Venda":"AG B2B GIPSYY - CONFIANÇA","receita":58626.52,"tickets":169,"pdv_clean":"CONFIANÇA"},{"Ponto de Venda":"AG B2B GIPSYY - ANCORADOURO TURISMO","receita":42176.15,"tickets":141,"pdv_clean":"ANCORADOURO TURISMO"},{"Ponto de Venda":"AG B2B GIPSYY - SAKURA CONSOLIDADORA","receita":27105.32,"tickets":86,"pdv_clean":"SAKURA CONSOLIDADORA"},{"Ponto de Venda":"AG B2B GIPSYY - CONEXAO PRAIA","receita":20869.15,"tickets":94,"pdv_clean":"CONEXAO PRAIA"},{"Ponto de Venda":"AG B2B GIPSYY - TYLLER","receita":6498.48,"tickets":44,"pdv_clean":"TYLLER"},{"Ponto de Venda":"AG B2B GIPISYY - ALFA TRAVEL","receita":3620.22,"tickets":9,"pdv_clean":"ALFA TRAVEL"},{"Ponto de Venda":"AG B2B GIPSYY - TAILOR TRAVEL CONSOLIDADORA","receita":2117.55,"tickets":10,"pdv_clean":"TAILOR TRAVEL CONSOLIDADORA"},{"Ponto de Venda":"AG B2B GIPSYY - SKYTEAM","receita":2038.15,"tickets":9,"pdv_clean":"SKYTEAM"},{"Ponto de Venda":"AG B2B GIPSYY - AEROTUR SERVIÇOS DE VIAGENS","receita":1332.15,"tickets":2,"pdv_clean":"AEROTUR SERVIÇOS DE VIAGENS"},{"Ponto de Venda":"AG B2B GIPSYY - FRT CONSOLIDADORA","receita":1208.2,"tickets":3,"pdv_clean":"FRT CONSOLIDADORA"},{"Ponto de Venda":"AG B2B GIPSYY - ECOS TURISMO","receita":1108.55,"tickets":3,"pdv_clean":"ECOS TURISMO"},{"Ponto de Venda":"AG B2B GIPSYY - WSC TURISMO","receita":635.96,"tickets":2,"pdv_clean":"WSC TURISMO"},{"Ponto de Venda":"Wooba - Skyteam","receita":587.64,"tickets":2,"pdv_clean":"Wooba - Skyteam"},{"Ponto de Venda":"AG B2B GIPSYY - FILHO TURISMO","receita":529.17,"tickets":3,"pdv_clean":"FILHO TURISMO"},{"Ponto de Venda":"AG B2B GIPSYY - VERMARI BUSINESS TRAVEL","receita":337.2,"tickets":6,"pdv_clean":"VERMARI BUSINESS TRAVEL"},{"Ponto de Venda":"AGENCIA WOOBA","receita":156.38,"tickets":3,"pdv_clean":"AGENCIA WOOBA"},{"Ponto de Venda":"AG B2B GIPSYY - SALINAS TOUR","receita":0.0,"tickets":0,"pdv_clean":"SALINAS TOUR"}],"viacao":[{"Empresa":"Guanabara","receita":159833.72,"tickets":755},{"Empresa":"Rapido Federal","receita":57742.71,"tickets":159},{"Empresa":"Util","receita":33141.06,"tickets":123},{"Empresa":"Real Expresso","receita":19964.89,"tickets":73},{"Empresa":"Viacao Cometa S A","receita":15860.53,"tickets":89},{"Empresa":"Auto Viacao Catarinense Ltda","receita":9450.28,"tickets":28},{"Empresa":"Auto Viacao 1001 Ltda","receita":9054.03,"tickets":38},{"Empresa":"Expresso Do Sul S A","receita":3141.6,"tickets":10},{"Empresa":"Viação Total","receita":2887.5,"tickets":12},{"Empresa":"Sampaio","receita":2333.82,"tickets":11},{"Empresa":"Andorinha","receita":750.77,"tickets":2},{"Empresa":"Viação Motta","receita":681.48,"tickets":3},{"Empresa":"Brisa","receita":169.07,"tickets":3}],"classes":[{"Classe Serviço":"EXECUTIVO","receita":96754.14},{"Classe Serviço":"SEMI LEITO","receita":87385.61},{"Classe Serviço":"LEITO","receita":50209.58},{"Classe Serviço":"CONVENCIONAL","receita":47702.42},{"Classe Serviço":"CAMA","receita":23616.3},{"Classe Serviço":"SEMI LEITO +CONFORTO","receita":3389.42},{"Classe Serviço":"LEITO PREMIUM","receita":2910.9},{"Classe Serviço":"LEITO INDIVIDUAL","receita":2648.43},{"Classe Serviço":"(SEMILEITO)","receita":188.4},{"Classe Serviço":"AC","receita":123.16},{"Classe Serviço":"A","receita":83.1}]},"11":{"receita":281306.79,"tickets":1134,"ticket_medio":250.96,"taxa_cancel":12.8,"cancelamentos":166,"devolvido":33329.02,"pdv":[{"Ponto de Venda":"AG B2B GIPSYY - BRT OPERADORA","receita":72850.06,"tickets":320,"pdv_clean":"BRT OPERADORA"},{"Ponto de Venda":"AG B2B GIPSYY - ANCORADOURO TURISMO","receita":56473.82,"tickets":167,"pdv_clean":"ANCORADOURO TURISMO"},{"Ponto de Venda":"AG B2B GIPSYY - INOVVE TURISMO","receita":41574.36,"tickets":245,"pdv_clean":"INOVVE TURISMO"},{"Ponto de Venda":"AG B2B GIPSYY - CONFIANÇA","receita":39150.95,"tickets":131,"pdv_clean":"CONFIANÇA"},{"Ponto de Venda":"AG B2B GIPSYY - SAKURA CONSOLIDADORA","receita":27124.7,"tickets":85,"pdv_clean":"SAKURA CONSOLIDADORA"},{"Ponto de Venda":"AG B2B GIPSYY - SKYTEAM","receita":14837.2,"tickets":70,"pdv_clean":"SKYTEAM"},{"Ponto de Venda":"AG B2B GIPSYY - CONEXAO PRAIA","receita":12713.95,"tickets":42,"pdv_clean":"CONEXAO PRAIA"},{"Ponto de Venda":"AG B2B GIPSYY - AEROTUR SERVIÇOS DE VIAGENS","receita":8273.66,"tickets":17,"pdv_clean":"AEROTUR SERVIÇOS DE VIAGENS"},{"Ponto de Venda":"AG B2B GIPSYY - TYLLER","receita":5394.3,"tickets":29,"pdv_clean":"TYLLER"},{"Ponto de Venda":"AG B2B GIPSYY - TAILOR TRAVEL CONSOLIDADORA","receita":748.96,"tickets":4,"pdv_clean":"TAILOR TRAVEL CONSOLIDADORA"},{"Ponto de Venda":"AG B2B GIPSYY - FRT CONSOLIDADORA","receita":596.56,"tickets":7,"pdv_clean":"FRT CONSOLIDADORA"},{"Ponto de Venda":"Envision","receita":536.4,"tickets":7,"pdv_clean":"Envision"},{"Ponto de Venda":"AG B2B GIPISYY - ALFA TRAVEL","receita":379.82,"tickets":3,"pdv_clean":"ALFA TRAVEL"},{"Ponto de Venda":"AG B2B GIPSYY FRONT - PODE VOAR","receita":251.98,"tickets":1,"pdv_clean":"PODE VOAR"},{"Ponto de Venda":"AG B2B GIPSYY - VERMARI BUSINESS TRAVEL","receita":242.44,"tickets":4,"pdv_clean":"VERMARI BUSINESS TRAVEL"},{"Ponto de Venda":"AG B2B GIPSYY - ECOS TURISMO","receita":157.63,"tickets":2,"pdv_clean":"ECOS TURISMO"},{"Ponto de Venda":"AG B2B GIPSYY - EXTREME VIAGENS","receita":0.0,"tickets":0,"pdv_clean":"EXTREME VIAGENS"}],"viacao":[{"Empresa":"Guanabara","receita":115776.78,"tickets":536},{"Empresa":"Rapido Federal","receita":55464.25,"tickets":160},{"Empresa":"Real Expresso","receita":34042.04,"tickets":114},{"Empresa":"Util","receita":30353.03,"tickets":121},{"Empresa":"Auto Viacao Catarinense Ltda","receita":22309.96,"tickets":76},{"Empresa":"Viacao Cometa S A","receita":11041.12,"tickets":54},{"Empresa":"Expresso Do Sul S A","receita":3451.24,"tickets":13},{"Empresa":"Auto Viacao 1001 Ltda","receita":3416.44,"tickets":19},{"Empresa":"Sampaio","receita":3336.83,"tickets":19},{"Empresa":"Viação Motta","receita":2716.15,"tickets":6},{"Empresa":"Viação Total","receita":1546.0,"tickets":4},{"Empresa":"Andorinha","receita":410.34,"tickets":2},{"Empresa":"Wemobi","receita":408.78,"tickets":5},{"Empresa":"Brisa","receita":313.37,"tickets":5}],"classes":[{"Classe Serviço":"SEMI LEITO","receita":79926.64},{"Classe Serviço":"EXECUTIVO","receita":76534.17},{"Classe Serviço":"LEITO","receita":53099.35},{"Classe Serviço":"CONVENCIONAL","receita":38388.75},{"Classe Serviço":"CAMA","receita":24856.06},{"Classe Serviço":"LEITO INDIVIDUAL","receita":6413.65},{"Classe Serviço":"SEMI LEITO +CONFORTO","receita":2686.57},{"Classe Serviço":"LEITO PREMIUM","receita":2299.15},{"Classe Serviço":"AC","receita":322.74},{"Classe Serviço":"A","receita":59.25}]},"12":{"receita":273464.12,"tickets":799,"ticket_medio":341.49,"taxa_cancel":23.7,"cancelamentos":248,"devolvido":38454.39,"pdv":[{"Ponto de Venda":"AG B2B GIPSYY - ANCORADOURO TURISMO","receita":72353.98,"tickets":213,"pdv_clean":"ANCORADOURO TURISMO"},{"Ponto de Venda":"AG B2B GIPSYY - BRT OPERADORA","receita":68883.12,"tickets":224,"pdv_clean":"BRT OPERADORA"},{"Ponto de Venda":"AG B2B GIPSYY - SAKURA CONSOLIDADORA","receita":38879.76,"tickets":109,"pdv_clean":"SAKURA CONSOLIDADORA"},{"Ponto de Venda":"AG B2B GIPSYY - CONFIANÇA","receita":33240.43,"tickets":93,"pdv_clean":"CONFIANÇA"},{"Ponto de Venda":"AG B2B GIPISYY - ALFA TRAVEL","receita":17518.4,"tickets":23,"pdv_clean":"ALFA TRAVEL"},{"Ponto de Venda":"AG B2B GIPSYY - SKYTEAM","receita":15625.99,"tickets":50,"pdv_clean":"SKYTEAM"},{"Ponto de Venda":"AG B2B GIPSYY - INOVVE TURISMO","receita":10035.72,"tickets":12,"pdv_clean":"INOVVE TURISMO"},{"Ponto de Venda":"AG B2B GIPSYY - CONEXAO PRAIA","receita":7318.4,"tickets":32,"pdv_clean":"CONEXAO PRAIA"},{"Ponto de Venda":"AG B2B GIPSYY - AEROTUR SERVIÇOS DE VIAGENS","receita":4167.19,"tickets":11,"pdv_clean":"AEROTUR SERVIÇOS DE VIAGENS"},{"Ponto de Venda":"AG B2B GIPSYY - TYLLER","receita":2538.38,"tickets":13,"pdv_clean":"TYLLER"},{"Ponto de Venda":"AG B2B GIPSYY - TAILOR TRAVEL CONSOLIDADORA","receita":2106.36,"tickets":13,"pdv_clean":"TAILOR TRAVEL CONSOLIDADORA"},{"Ponto de Venda":"AG B2B GIPSYY - FRT CONSOLIDADORA","receita":292.46,"tickets":2,"pdv_clean":"FRT CONSOLIDADORA"},{"Ponto de Venda":"AG B2B GIPSYY - FILHO TURISMO","receita":258.83,"tickets":1,"pdv_clean":"FILHO TURISMO"},{"Ponto de Venda":"AG B2B GIPSYY - EXTREME VIAGENS","receita":245.1,"tickets":3,"pdv_clean":"EXTREME VIAGENS"}],"viacao":[{"Empresa":"Guanabara","receita":110147.87,"tickets":302},{"Empresa":"Rapido Federal","receita":56759.81,"tickets":141},{"Empresa":"Real Expresso","receita":35488.47,"tickets":77},{"Empresa":"Util","receita":25359.61,"tickets":101},{"Empresa":"Auto Viacao Catarinense Ltda","receita":12689.22,"tickets":45},{"Empresa":"Viação Total","receita":11854.07,"tickets":28},{"Empresa":"Expresso Do Sul S A","receita":8820.86,"tickets":42},{"Empresa":"Viacao Cometa S A","receita":4192.33,"tickets":20},{"Empresa":"Sampaio","receita":3765.52,"tickets":19},{"Empresa":"Auto Viacao 1001 Ltda","receita":2148.53,"tickets":13},{"Empresa":"Viação Motta","receita":1001.3,"tickets":3},{"Empresa":"Brisa","receita":389.06,"tickets":5},{"Empresa":"Wemobi","receita":237.66,"tickets":3}],"classes":[{"Classe Serviço":"SEMI LEITO","receita":132927.01},{"Classe Serviço":"EXECUTIVO","receita":52887.16},{"Classe Serviço":"LEITO","receita":39421.87},{"Classe Serviço":"CONVENCIONAL","receita":20290.54},{"Classe Serviço":"CAMA","receita":18075.33},{"Classe Serviço":"SEMI LEITO +CONFORTO","receita":5318.96},{"Classe Serviço":"LEITO PREMIUM","receita":3098.21},{"Classe Serviço":"LEITO INDIVIDUAL","receita":762.32},{"Classe Serviço":"A","receita":72.91}]}},"data_2026":{"1":{"receita":181093.22,"tickets":546,"ticket_medio":338.58,"taxa_cancel":25.4,"cancelamentos":186,"devolvido":32544.2,"pdv":[{"Ponto de Venda":"AG B2B GIPSYY - BRT OPERADORA","receita":68651.61,"tickets":186,"pdv_clean":"BRT OPERADORA"},{"Ponto de Venda":"AG B2B GIPSYY - CONFIANÇA","receita":28463.21,"tickets":85,"pdv_clean":"CONFIANÇA"},{"Ponto de Venda":"AG B2B GIPSYY - ANCORADOURO TURISMO","receita":25958.48,"tickets":91,"pdv_clean":"ANCORADOURO TURISMO"},{"Ponto de Venda":"AG B2B GIPSYY - SKYTEAM","receita":22298.7,"tickets":70,"pdv_clean":"SKYTEAM"},{"Ponto de Venda":"AG B2B GIPSYY - SAKURA CONSOLIDADORA","receita":9728.59,"tickets":30,"pdv_clean":"SAKURA CONSOLIDADORA"},{"Ponto de Venda":"AG B2B GIPISYY - ALFA TRAVEL","receita":9580.84,"tickets":17,"pdv_clean":"ALFA TRAVEL"},{"Ponto de Venda":"AG B2B GIPSYY - CONEXAO PRAIA","receita":9315.61,"tickets":37,"pdv_clean":"CONEXAO PRAIA"},{"Ponto de Venda":"AG B2B GIPSYY - FILHO TURISMO","receita":2654.99,"tickets":9,"pdv_clean":"FILHO TURISMO"},{"Ponto de Venda":"AG B2B GIPSYY - FRT CONSOLIDADORA","receita":1960.41,"tickets":7,"pdv_clean":"FRT CONSOLIDADORA"},{"Ponto de Venda":"AG B2B GIPSYY - AEROTUR SERVIÇOS DE VIAGENS","receita":1759.99,"tickets":10,"pdv_clean":"AEROTUR SERVIÇOS DE VIAGENS"},{"Ponto de Venda":"AG B2B GIPSYY - TYLLER","receita":450.44,"tickets":2,"pdv_clean":"TYLLER"},{"Ponto de Venda":"AG B2B GIPSYY - TAILOR TRAVEL CONSOLIDADORA","receita":270.35,"tickets":2,"pdv_clean":"TAILOR TRAVEL CONSOLIDADORA"}],"viacao":[{"Empresa":"Guanabara","receita":74257.33,"tickets":164},{"Empresa":"Real Expresso","receita":37345.88,"tickets":109},{"Empresa":"Util","receita":24486.44,"tickets":96},{"Empresa":"Rapido Federal","receita":15435.03,"tickets":48},{"Empresa":"Auto Viacao Catarinense Ltda","receita":14019.87,"tickets":47},{"Empresa":"Viacao Cometa S A","receita":7828.12,"tickets":32},{"Empresa":"Viação Total","receita":6072.15,"tickets":19},{"Empresa":"Auto Viacao 1001 Ltda","receita":2419.64,"tickets":9},{"Empresa":"Sampaio","receita":1365.93,"tickets":8},{"Empresa":"Wemobi","receita":724.93,"tickets":8},{"Empresa":"Viação Motta","receita":378.0,"tickets":1},{"Empresa":"Rapido Ribeirao Preto Ltda","receita":363.4,"tickets":2},{"Empresa":"Brisa","receita":168.62,"tickets":3}],"classes":[{"Classe Serviço":"SEMI LEITO","receita":91021.95},{"Classe Serviço":"EXECUTIVO","receita":38487.56},{"Classe Serviço":"CAMA","receita":18733.89},{"Classe Serviço":"LEITO","receita":18633.21},{"Classe Serviço":"CONVENCIONAL","receita":12204.08},{"Classe Serviço":"LEITO INDIVIDUAL","receita":3182.15},{"Classe Serviço":"SEMI LEITO +CONFORTO","receita":2110.89},{"Classe Serviço":"LEITO PREMIUM","receita":491.61}]},"2":{"receita":118498.03,"tickets":405,"ticket_medio":291.26,"taxa_cancel":22.7,"cancelamentos":119,"devolvido":20071.04,"pdv":[{"Ponto de Venda":"AG B2B GIPSYY - CONFIANÇA","receita":31277.74,"tickets":94,"pdv_clean":"CONFIANÇA"},{"Ponto de Venda":"AG B2B GIPSYY - BRT OPERADORA","receita":30871.08,"tickets":94,"pdv_clean":"BRT OPERADORA"},{"Ponto de Venda":"AG B2B GIPSYY - ANCORADOURO TURISMO","receita":21673.1,"tickets":69,"pdv_clean":"ANCORADOURO TURISMO"},{"Ponto de Venda":"AG B2B GIPSYY - SAKURA CONSOLIDADORA","receita":8954.23,"tickets":36,"pdv_clean":"SAKURA CONSOLIDADORA"},{"Ponto de Venda":"AG B2B GIPSYY - CONEXAO PRAIA","receita":7927.45,"tickets":39,"pdv_clean":"CONEXAO PRAIA"},{"Ponto de Venda":"AG B2B GIPISYY - ALFA TRAVEL","receita":6544.98,"tickets":18,"pdv_clean":"ALFA TRAVEL"},{"Ponto de Venda":"AG B2B GIPSYY - TAILOR TRAVEL CONSOLIDADORA","receita":4739.89,"tickets":21,"pdv_clean":"TAILOR TRAVEL CONSOLIDADORA"},{"Ponto de Venda":"AG B2B GIPSYY - SKYTEAM","receita":4276.22,"tickets":23,"pdv_clean":"SKYTEAM"},{"Ponto de Venda":"AG B2B GIPSYY - AEROTUR SERVIÇOS DE VIAGENS","receita":809.75,"tickets":6,"pdv_clean":"AEROTUR SERVIÇOS DE VIAGENS"},{"Ponto de Venda":"AG B2B GIPSYY - TYLLER","receita":791.92,"tickets":4,"pdv_clean":"TYLLER"},{"Ponto de Venda":"AG B2B GIPSYY - FRT CONSOLIDADORA","receita":631.67,"tickets":1,"pdv_clean":"FRT CONSOLIDADORA"}],"viacao":[{"Empresa":"Guanabara","receita":33282.38,"tickets":109},{"Empresa":"Rapido Federal","receita":30377.31,"tickets":78},{"Empresa":"Util","receita":18247.12,"tickets":86},{"Empresa":"Real Expresso","receita":14722.01,"tickets":60},{"Empresa":"Auto Viacao Catarinense Ltda","receita":8693.49,"tickets":21},{"Empresa":"Viação Total","receita":5840.39,"tickets":15},{"Empresa":"Viacao Cometa S A","receita":2825.25,"tickets":14},{"Empresa":"Sampaio","receita":2046.05,"tickets":12},{"Empresa":"Expresso Do Sul S A","receita":1310.3,"tickets":5},{"Empresa":"Auto Viacao 1001 Ltda","receita":559.9,"tickets":4},{"Empresa":"Brisa","receita":55.74,"tickets":1}],"classes":[{"Classe Serviço":"SEMI LEITO","receita":43942.21},{"Classe Serviço":"EXECUTIVO","receita":22555.09},{"Classe Serviço":"LEITO","receita":18452.52},{"Classe Serviço":"CONVENCIONAL","receita":15908.07},{"Classe Serviço":"CAMA","receita":10577.98},{"Classe Serviço":"LEITO INDIVIDUAL","receita":4249.94},{"Classe Serviço":"LEITO PREMIUM","receita":1194.0},{"Classe Serviço":"SEMI LEITO +CONFORTO","receita":1080.13}]},"3":{"receita":131527.85,"tickets":512,"ticket_medio":260.58,"taxa_cancel":22.8,"cancelamentos":151,"devolvido":25372.15,"pdv":[{"Ponto de Venda":"AG B2B GIPSYY - CONFIANÇA","receita":34027.6,"tickets":123,"pdv_clean":"CONFIANÇA"},{"Ponto de Venda":"AG B2B GIPSYY - BRT OPERADORA","receita":26194.92,"tickets":115,"pdv_clean":"BRT OPERADORA"},{"Ponto de Venda":"AG B2B GIPSYY - ANCORADOURO TURISMO","receita":26194.07,"tickets":84,"pdv_clean":"ANCORADOURO TURISMO"},{"Ponto de Venda":"AG B2B GIPSYY - SKYTEAM","receita":14513.32,"tickets":57,"pdv_clean":"SKYTEAM"},{"Ponto de Venda":"AG B2B GIPSYY - SAKURA CONSOLIDADORA","receita":9528.46,"tickets":50,"pdv_clean":"SAKURA CONSOLIDADORA"},{"Ponto de Venda":"AG B2B GIPSYY - CONEXAO PRAIA","receita":7782.83,"tickets":35,"pdv_clean":"CONEXAO PRAIA"},{"Ponto de Venda":"AG B2B GIPSYY - GOPASS PASSAGENS","receita":5787.25,"tickets":11,"pdv_clean":"GOPASS PASSAGENS"},{"Ponto de Venda":"AG B2B GIPSYY - AEROTUR SERVIÇOS DE VIAGENS","receita":3402.53,"tickets":18,"pdv_clean":"AEROTUR SERVIÇOS DE VIAGENS"},{"Ponto de Venda":"AG B2B GIPISYY - ALFA TRAVEL","receita":1711.73,"tickets":7,"pdv_clean":"ALFA TRAVEL"},{"Ponto de Venda":"AG B2B GIPSYY - TYLLER","receita":910.98,"tickets":4,"pdv_clean":"TYLLER"},{"Ponto de Venda":"AG B2B GIPSYY - TAILOR TRAVEL CONSOLIDADORA","receita":745.54,"tickets":4,"pdv_clean":"TAILOR TRAVEL CONSOLIDADORA"},{"Ponto de Venda":"AG B2B GIPSYY - FRT CONSOLIDADORA","receita":728.62,"tickets":4,"pdv_clean":"FRT CONSOLIDADORA"}],"viacao":[{"Empresa":"Guanabara","receita":53055.66,"tickets":208},{"Empresa":"Rapido Federal","receita":28997.9,"tickets":81},{"Empresa":"Util","receita":24234.52,"tickets":111},{"Empresa":"Real Expresso","receita":16515.1,"tickets":69},{"Empresa":"Viação Total","receita":4929.4,"tickets":13},{"Empresa":"Sampaio","receita":4136.26,"tickets":23},{"Empresa":"Andorinha","receita":1132.97,"tickets":2},{"Empresa":"Auto Viacao 1001 Ltda","receita":182.45,"tickets":2},{"Empresa":"Viacao Cometa S A","receita":150.22,"tickets":2},{"Empresa":"Wemobi","receita":83.88,"tickets":1}],"classes":[{"Classe Serviço":"SEMI LEITO","receita":43175.74},{"Classe Serviço":"LEITO","receita":42197.55},{"Classe Serviço":"CONVENCIONAL","receita":18478.04},{"Classe Serviço":"EXECUTIVO","receita":16741.92},{"Classe Serviço":"CAMA","receita":5794.51},{"Classe Serviço":"LEITO INDIVIDUAL","receita":3687.16},{"Classe Serviço":"SEMI LEITO +CONFORTO","receita":2787.95},{"Classe Serviço":"LEITO PREMIUM","receita":402.98},{"Classe Serviço":"AC","receita":83.73},{"Classe Serviço":"A","receita":68.78}]},"4":{"receita":149629.67,"tickets":514,"ticket_medio":292.76,"taxa_cancel":18.3,"cancelamentos":115,"devolvido":20768.77,"pdv":[{"Ponto de Venda":"AG B2B GIPSYY - CONFIANÇA","receita":45284.87,"tickets":158,"pdv_clean":"CONFIANÇA"},{"Ponto de Venda":"AG B2B GIPSYY - BRT OPERADORA","receita":39887.47,"tickets":99,"pdv_clean":"BRT OPERADORA"},{"Ponto de Venda":"AG B2B GIPSYY - ANCORADOURO TURISMO","receita":18735.27,"tickets":59,"pdv_clean":"ANCORADOURO TURISMO"},{"Ponto de Venda":"AG B2B GIPSYY - SAKURA CONSOLIDADORA","receita":11799.37,"tickets":44,"pdv_clean":"SAKURA CONSOLIDADORA"},{"Ponto de Venda":"AG B2B GIPSYY - CONEXAO PRAIA","receita":9022.12,"tickets":40,"pdv_clean":"CONEXAO PRAIA"},{"Ponto de Venda":"AG B2B GIPSYY - GOPASS PASSAGENS","receita":7251.73,"tickets":27,"pdv_clean":"GOPASS PASSAGENS"},{"Ponto de Venda":"AG B2B GIPSYY - SKYTEAM","receita":5958.08,"tickets":30,"pdv_clean":"SKYTEAM"},{"Ponto de Venda":"AG B2B GIPSYY - AEROTUR SERVIÇOS DE VIAGENS","receita":5472.28,"tickets":31,"pdv_clean":"AEROTUR SERVIÇOS DE VIAGENS"},{"Ponto de Venda":"AG B2B GIPSYY - TAILOR TRAVEL CONSOLIDADORA","receita":4452.11,"tickets":16,"pdv_clean":"TAILOR TRAVEL CONSOLIDADORA"},{"Ponto de Venda":"AG B2B GIPSYY - AERTICKET","receita":1108.0,"tickets":4,"pdv_clean":"AERTICKET"},{"Ponto de Venda":"AG B2B GIPSYY FRONT - PODE VOAR","receita":287.73,"tickets":2,"pdv_clean":"PODE VOAR"},{"Ponto de Venda":"AG B2B GIPSYY - BUTTERFLY TOUR","receita":145.45,"tickets":2,"pdv_clean":"BUTTERFLY TOUR"},{"Ponto de Venda":"AG B2B GIPSYY - TYLLER","receita":144.81,"tickets":1,"pdv_clean":"TYLLER"},{"Ponto de Venda":"AG B2B GIPSYY - ECOS TURISMO","receita":80.38,"tickets":1,"pdv_clean":"ECOS TURISMO"}],"viacao":[{"Empresa":"Guanabara","receita":49900.39,"tickets":190},{"Empresa":"Real Expresso","receita":39660.93,"tickets":111},{"Empresa":"Rapido Federal","receita":31618.86,"tickets":87},{"Empresa":"Util","receita":20788.15,"tickets":95},{"Empresa":"Viação Total","receita":5985.26,"tickets":18},{"Empresa":"Sampaio","receita":1716.15,"tickets":8},{"Empresa":"Viacao Cometa S A","receita":395.96,"tickets":2},{"Empresa":"Auto Viacao 1001 Ltda","receita":287.73,"tickets":2},{"Empresa":"Wemobi","receita":127.08,"tickets":1}],"classes":[{"Classe Serviço":"SEMI LEITO","receita":63750.29},{"Classe Serviço":"LEITO","receita":31540.91},{"Classe Serviço":"EXECUTIVO","receita":23043.18},{"Classe Serviço":"CONVENCIONAL","receita":18617.69},{"Classe Serviço":"CAMA","receita":5522.06},{"Classe Serviço":"LEITO INDIVIDUAL","receita":4020.51},{"Classe Serviço":"SEMI LEITO +CONFORTO","receita":2442.66},{"Classe Serviço":"LEITO PREMIUM","receita":1462.83},{"Classe Serviço":"AC","receita":80.38}]},"5":{"receita":82684.01,"tickets":321,"ticket_medio":260.78,"taxa_cancel":16.8,"cancelamentos":65,"devolvido":10941.9,"pdv":[{"Ponto de Venda":"AG B2B GIPSYY - BRT OPERADORA","receita":20875.01,"tickets":76,"pdv_clean":"BRT OPERADORA"},{"Ponto de Venda":"AG B2B GIPSYY - ANCORADOURO TURISMO","receita":18187.56,"tickets":52,"pdv_clean":"ANCORADOURO TURISMO"},{"Ponto de Venda":"AG B2B GIPSYY - SAKURA CONSOLIDADORA","receita":15375.95,"tickets":49,"pdv_clean":"SAKURA CONSOLIDADORA"},{"Ponto de Venda":"AG B2B GIPSYY - CONEXAO PRAIA","receita":7691.04,"tickets":41,"pdv_clean":"CONEXAO PRAIA"},{"Ponto de Venda":"AG B2B GIPSYY - AEROTUR SERVIÇOS DE VIAGENS","receita":7586.25,"tickets":42,"pdv_clean":"AEROTUR SERVIÇOS DE VIAGENS"},{"Ponto de Venda":"AG B2B GIPSYY - SKYTEAM","receita":5536.29,"tickets":28,"pdv_clean":"SKYTEAM"},{"Ponto de Venda":"AG B2B GIPSYY - CONFIANÇA","receita":3131.58,"tickets":20,"pdv_clean":"CONFIANÇA"},{"Ponto de Venda":"AG B2B GIPSYY - TYLLER","receita":1982.13,"tickets":6,"pdv_clean":"TYLLER"},{"Ponto de Venda":"AG B2B GIPSYY - INOVVE TURISMO","receita":1291.65,"tickets":2,"pdv_clean":"INOVVE TURISMO"},{"Ponto de Venda":"AG B2B GIPSYY - TAILOR TRAVEL CONSOLIDADORA","receita":1026.55,"tickets":5,"pdv_clean":"TAILOR TRAVEL CONSOLIDADORA"},{"Ponto de Venda":"AG B2B GIPISYY - ALFA TRAVEL","receita":0.0,"tickets":0,"pdv_clean":"ALFA TRAVEL"},{"Ponto de Venda":"AG B2B GIPSYY - GOPASS PASSAGENS","receita":0.0,"tickets":0,"pdv_clean":"GOPASS PASSAGENS"}],"viacao":[{"Empresa":"Guanabara","receita":34314.42,"tickets":143},{"Empresa":"Real Expresso","receita":19767.91,"tickets":64},{"Empresa":"Util","receita":17945.88,"tickets":78},{"Empresa":"Rapido Federal","receita":8413.13,"tickets":21},{"Empresa":"Viação Total","receita":2309.05,"tickets":6},{"Empresa":"Sampaio","receita":716.17,"tickets":6},{"Empresa":"Wemobi","receita":244.44,"tickets":3}],"classes":[{"Classe Serviço":"SEMI LEITO","receita":49420.22},{"Classe Serviço":"LEITO","receita":21587.82},{"Classe Serviço":"EXECUTIVO","receita":6079.71},{"Classe Serviço":"LEITO INDIVIDUAL","receita":3071.89},{"Classe Serviço":"SEMI LEITO +CONFORTO","receita":1458.51},{"Classe Serviço":"LEITO PREMIUM","receita":917.46},{"Classe Serviço":"CONVENCIONAL","receita":688.13},{"Classe Serviço":"CAMA","receita":418.48},{"Classe Serviço":"A","receita":68.78}]},"6":{"receita":112317.32,"tickets":411,"ticket_medio":280.59,"taxa_cancel":14.9,"cancelamentos":72,"devolvido":16328.51,"pdv":[{"Ponto de Venda":"AG B2B GIPSYY - GOPASS PASSAGENS","receita":31790.95,"tickets":106,"pdv_clean":"GOPASS PASSAGENS"},{"Ponto de Venda":"AG B2B GIPSYY - BRT OPERADORA","receita":28274.76,"tickets":87,"pdv_clean":"BRT OPERADORA"},{"Ponto de Venda":"AG B2B GIPSYY - ANCORADOURO TURISMO","receita":12713.27,"tickets":47,"pdv_clean":"ANCORADOURO TURISMO"},{"Ponto de Venda":"AG B2B GIPSYY - CONFIANÇA","receita":9479.34,"tickets":39,"pdv_clean":"CONFIANÇA"},{"Ponto de Venda":"AG B2B GIPSYY - SAKURA CONSOLIDADORA","receita":9105.7,"tickets":33,"pdv_clean":"SAKURA CONSOLIDADORA"},{"Ponto de Venda":"AG B2B GIPSYY - SKYTEAM","receita":6282.8,"tickets":26,"pdv_clean":"SKYTEAM"},{"Ponto de Venda":"AG B2B GIPSYY - AEROTUR SERVIÇOS DE VIAGENS","receita":5671.2,"tickets":28,"pdv_clean":"AEROTUR SERVIÇOS DE VIAGENS"},{"Ponto de Venda":"AG B2B GIPSYY - CONEXAO PRAIA","receita":5518.02,"tickets":25,"pdv_clean":"CONEXAO PRAIA"},{"Ponto de Venda":"AG B2B GIPSYY - TYLLER","receita":1701.2,"tickets":10,"pdv_clean":"TYLLER"},{"Ponto de Venda":"AG B2B GIPSYY FRONT - PODE VOAR","receita":599.92,"tickets":4,"pdv_clean":"PODE VOAR"},{"Ponto de Venda":"AG B2B GIPSYY - TAILOR TRAVEL CONSOLIDADORA","receita":547.98,"tickets":2,"pdv_clean":"TAILOR TRAVEL CONSOLIDADORA"},{"Ponto de Venda":"AG B2B GIPSYY - FRT CONSOLIDADORA","receita":395.96,"tickets":2,"pdv_clean":"FRT CONSOLIDADORA"},{"Ponto de Venda":"AG B2B GIPSYY - BUTTERFLY TOUR","receita":236.22,"tickets":2,"pdv_clean":"BUTTERFLY TOUR"}],"viacao":[{"Empresa":"Guanabara","receita":55748.8,"tickets":206},{"Empresa":"Real Expresso","receita":23660.28,"tickets":74},{"Empresa":"Util","receita":17149.73,"tickets":65},{"Empresa":"Rapido Federal","receita":11980.38,"tickets":39},{"Empresa":"Viação Total","receita":5252.13,"tickets":17},{"Empresa":"Sampaio","receita":932.71,"tickets":6},{"Empresa":"Expresso Do Sul S A","receita":599.92,"tickets":4}],"classes":[{"Classe Serviço":"SEMI LEITO","receita":67073.46},{"Classe Serviço":"LEITO","receita":19228.7},{"Classe Serviço":"EXECUTIVO","receita":17857.23},{"Classe Serviço":"CONVENCIONAL","receita":3693.3},{"Classe Serviço":"CAMA","receita":3270.1},{"Classe Serviço":"SEMI LEITO +CONFORTO","receita":2762.68},{"Classe Serviço":"LEITO INDIVIDUAL","receita":1438.48}]}}};
+
+// ===================== STATE =====================
+const MONTHS_PT = ['','Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const MONTHS_FULL = ['','Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const CLASS_COLORS = {'SEMI LEITO':'#22c55e','EXECUTIVO':'#3b82f6','LEITO':'#a855f7','CONVENCIONAL':'#f97316','CAMA':'#eab308','LEITO INDIVIDUAL':'#06b6d4','SEMI LEITO +CONFORTO':'#ec4899','LEITO PREMIUM':'#8b5cf6','OUTRO':'#6b7280'};
+const VIA_COLORS = ['#22c55e','#3b82f6','#f97316','#a855f7','#eab308','#06b6d4','#ec4899','#64748b'];
+
+let selectedMonth = 6;
+let selectedPdv = null;
+let charts = {};
+
+// ===================== HELPERS =====================
+function fBRL(v) {
+  return 'R$ ' + Math.round(v).toLocaleString('pt-BR');
+}
+function fBRLDecimal(v) {
+  return 'R$ ' + v.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+function fDelta(v, prev) {
+  if (!prev || prev === 0) return null;
+  return ((v - prev) / Math.abs(prev)) * 100;
+}
+function deltaHtml(pct, label='') {
+  if (pct === null) return `<span class="badge neutral">—</span>`;
+  const arrow = pct >= 0 ? '▲' : '▼';
+  const cls = pct >= 0 ? 'up' : 'down';
+  return `<span class="badge ${cls}"><span class="arrow">${arrow}</span> ${Math.abs(pct).toFixed(1)}% ${label}</span>`;
+}
+
+// Get data for a specific month, filtered by PDV if active
+function getMonthData(year, month, pdvFilter) {
+  const src = year === 2025 ? RAW.data_2025 : RAW.data_2026;
+  const d = src[String(month)];
+  if (!d) return null;
+  if (!pdvFilter) return d;
+
+  // Filter PDV data
+  const pdvRows = d.pdv.filter(p => p.pdv_clean === pdvFilter);
+  if (!pdvRows.length) return { receita:0, tickets:0, ticket_medio:0, taxa_cancel:0, cancelamentos:0, devolvido:0, pdv:[], viacao:[], classes:[] };
+
+  const totalReceita = pdvRows.reduce((a,b) => a + b.receita, 0);
+  const totalTickets = pdvRows.reduce((a,b) => a + b.tickets, 0);
+
+  // For viação and classes when filtering PDV, use proportional from full data
+  const ratio = totalReceita / (d.receita || 1);
+  const viacao = d.viacao.map(v => ({...v, receita: v.receita * ratio, tickets: Math.round(v.tickets * ratio)}));
+  const classes = d.classes.map(c => ({...c, receita: c.receita * ratio}));
+
+  return {
+    receita: totalReceita,
+    tickets: totalTickets,
+    ticket_medio: totalTickets > 0 ? totalReceita / totalTickets : 0,
+    taxa_cancel: d.taxa_cancel,
+    cancelamentos: Math.round(d.cancelamentos * ratio),
+    devolvido: d.devolvido * ratio,
+    pdv: pdvRows,
+    viacao, classes
+  };
+}
+
+// ===================== RENDER KPIs =====================
+function renderKpis() {
+  const cur = getMonthData(2026, selectedMonth, selectedPdv);
+  const prev = getMonthData(2026, selectedMonth - 1, selectedPdv);
+  const yoy = getMonthData(2025, selectedMonth, selectedPdv);
+
+  if (!cur) return;
+
+  const dMoMRec = fDelta(cur.receita, prev?.receita);
+  const dYoYRec = fDelta(cur.receita, yoy?.receita);
+  const dMoMTick = fDelta(cur.tickets, prev?.tickets);
+  const dYoYTick = fDelta(cur.tickets, yoy?.tickets);
+  const dMoMTM = fDelta(cur.ticket_medio, prev?.ticket_medio);
+  const dYoYTM = fDelta(cur.ticket_medio, yoy?.ticket_medio);
+  const dMoMCancel = fDelta(cur.taxa_cancel, prev?.taxa_cancel);
+  const dYoYCancel = fDelta(cur.taxa_cancel, yoy?.taxa_cancel);
+
+  const monthLabel = selectedMonth === 6 ? 'Junho 2026 (até dia 24)' : `${MONTHS_FULL[selectedMonth]} 2026`;
+
+  document.getElementById('headerPeriod').textContent =
+    (selectedPdv ? `PDV: ${selectedPdv} — ` : '') + monthLabel;
+
+  document.getElementById('kpiGrid').innerHTML = `
+    <div class="kpi-card green">
+      <div class="kpi-label">Receita Líquida</div>
+      <div class="kpi-value" style="color:#22c55e">${fBRL(cur.receita)}</div>
+      <div class="kpi-meta">
+        ${deltaHtml(dMoMRec, 'MoM')}
+        ${deltaHtml(dYoYRec, 'YoY')}
+      </div>
+      <div class="kpi-period-label">${monthLabel}</div>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-label">Tickets Emitidos</div>
+      <div class="kpi-value" style="color:#3b82f6">${cur.tickets.toLocaleString('pt-BR')}</div>
+      <div class="kpi-meta">
+        ${deltaHtml(dMoMTick, 'MoM')}
+        ${deltaHtml(dYoYTick, 'YoY')}
+      </div>
+      <div class="kpi-period-label">${monthLabel}</div>
+    </div>
+    <div class="kpi-card orange">
+      <div class="kpi-label">Ticket Médio</div>
+      <div class="kpi-value" style="color:#f97316">${fBRLDecimal(cur.ticket_medio)}</div>
+      <div class="kpi-meta">
+        ${deltaHtml(dMoMTM, 'MoM')}
+        ${deltaHtml(dYoYTM, 'YoY')}
+      </div>
+      <div class="kpi-period-label">${monthLabel}</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-label">Taxa de Cancelamento</div>
+      <div class="kpi-value" style="color:${cur.taxa_cancel > 20 ? '#ef4444' : cur.taxa_cancel > 15 ? '#f97316' : '#22c55e'}">${cur.taxa_cancel.toFixed(1)}%</div>
+      <div class="kpi-meta">
+        ${dMoMCancel !== null ? `<span class="badge ${dMoMCancel > 0 ? 'down' : 'up'}"><span class="arrow">${dMoMCancel>0?'▲':'▼'}</span> ${Math.abs(dMoMCancel).toFixed(1)}% MoM</span>` : '<span class="badge neutral">—</span>'}
+        ${dYoYCancel !== null ? `<span class="badge ${dYoYCancel > 0 ? 'down' : 'up'}"><span class="arrow">${dYoYCancel>0?'▲':'▼'}</span> ${Math.abs(dYoYCancel).toFixed(1)}% YoY</span>` : '<span class="badge neutral">—</span>'}
+      </div>
+      <div class="kpi-period-label">${cur.cancelamentos} cancelamentos | Devolvido: ${fBRL(cur.devolvido)}</div>
+    </div>
+  `;
+}
+
+// ===================== EVOLUÇÃO CHART =====================
+function renderEvolChart() {
+  const months26 = [1,2,3,4,5,6];
+  const labels = months26.map(m => MONTHS_PT[m]);
+
+  let data26, data25;
+  if (selectedPdv) {
+    data26 = months26.map(m => {
+      const d = getMonthData(2026, m, selectedPdv);
+      return d ? Math.round(d.receita) : 0;
+    });
+    data25 = months26.map(m => {
+      const d = getMonthData(2025, m, selectedPdv);
+      return d ? Math.round(d.receita) : 0;
+    });
+  } else {
+    data26 = months26.map(m => Math.round(RAW.data_2026[String(m)]?.receita || 0));
+    data25 = months26.map(m => Math.round(RAW.data_2025[String(m)]?.receita || 0));
+  }
+
+  const selIdx = selectedMonth - 1;
+  const curRec = data26[selIdx];
+  const yoyRec = data25[selIdx];
+  const delta = fDelta(curRec, yoyRec);
+
+  const insightEl = document.getElementById('evolInsight');
+  if (delta !== null) {
+    const sign = delta >= 0 ? '+' : '';
+    const isGood = delta >= 0;
+    insightEl.className = 'chart-insight' + (isGood ? '' : ' warning');
+    insightEl.textContent = `${MONTHS_FULL[selectedMonth]}/2026 encerrou com ${fBRL(curRec)} vs ${fBRL(yoyRec)} no mesmo período de 2025 — variação de ${sign}${delta.toFixed(1)}% YoY.`;
+  }
+
+  if (charts.evol) charts.evol.destroy();
+  charts.evol = new Chart(document.getElementById('chartEvol'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: '2026',
+          data: data26,
+          borderColor: '#22c55e',
+          backgroundColor: 'rgba(34,197,94,0.08)',
+          borderWidth: 2.5,
+          pointBackgroundColor: data26.map((_, i) => i === selIdx ? '#22c55e' : 'transparent'),
+          pointBorderColor: data26.map((_, i) => i === selIdx ? '#22c55e' : 'rgba(34,197,94,0.4)'),
+          pointRadius: data26.map((_, i) => i === selIdx ? 6 : 3),
+          pointBorderWidth: 2,
+          tension: 0.35, fill: true
+        },
+        {
+          label: '2025',
+          data: data25,
+          borderColor: 'rgba(59,130,246,0.5)',
+          backgroundColor: 'transparent',
+          borderWidth: 1.5,
+          borderDash: [5, 4],
+          pointBackgroundColor: data25.map((_, i) => i === selIdx ? '#3b82f6' : 'transparent'),
+          pointRadius: data25.map((_, i) => i === selIdx ? 4 : 2),
+          tension: 0.35, fill: false
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: {
+        callbacks: {
+          label: ctx => ` ${ctx.dataset.label}: ${fBRL(ctx.raw)}`
+        },
+        backgroundColor: '#1a1a26', borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1,
+        titleColor: '#f0f0f8', bodyColor: '#9090b0', padding: 10
+      }},
+      scales: {
+        x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#5a5a7a', font: { size: 11 } } },
+        y: {
+          grid: { color: 'rgba(255,255,255,0.04)' },
+          ticks: { color: '#5a5a7a', font: { size: 11 }, callback: v => 'R$ ' + (v/1000).toFixed(0) + 'k' }
+        }
+      }
+    }
+  });
+}
+
+// ===================== CLASSES CHART =====================
+function renderClassesChart() {
+  const d = getMonthData(2026, selectedMonth, selectedPdv);
+  if (!d || !d.classes.length) return;
+
+  const topClasses = d.classes.slice(0, 6);
+  const total = topClasses.reduce((a,b) => a + b.receita, 0);
+  const labels = topClasses.map(c => c['Classe Serviço'] || c.Classe);
+  const values = topClasses.map(c => Math.round(c.receita));
+  const colors = labels.map(l => CLASS_COLORS[l] || CLASS_COLORS.OUTRO);
+
+  // Legend
+  const legendEl = document.getElementById('classesLegend');
+  legendEl.innerHTML = topClasses.map((c, i) => {
+    const pct = total > 0 ? (c.receita/total*100).toFixed(0) : 0;
+    const lbl = (c['Classe Serviço'] || c.Classe || '').replace(' +CONFORTO','+').replace('INDIVIDUAL',' IND.');
+    return `<span style="display:flex;align-items:center;gap:4px;color:var(--text2)">
+      <span style="width:8px;height:8px;border-radius:2px;background:${colors[i]};flex-shrink:0"></span>
+      <span style="font-size:10px">${lbl} <strong style="color:var(--text)">${pct}%</strong></span>
+    </span>`;
+  }).join('');
+
+  // Insight
+  const top = topClasses[0];
+  const topPct = total > 0 ? (top.receita/total*100).toFixed(0) : 0;
+  const insightEl = document.getElementById('classesInsight');
+  const classKey = top['Classe Serviço'] || top.Classe;
+  insightEl.className = 'chart-insight';
+  insightEl.textContent = `${classKey} lidera com ${topPct}% da receita (${fBRL(top.receita)}). ${topClasses.length >= 2 ? `${topClasses[1]['Classe Serviço'] || topClasses[1].Classe} é o 2º com ${total>0?(topClasses[1].receita/total*100).toFixed(0):0}%.` : ''}`;
+
+  if (charts.classes) charts.classes.destroy();
+  charts.classes = new Chart(document.getElementById('chartClasses'), {
+    type: 'doughnut',
+    data: { labels, datasets: [{ data: values, backgroundColor: colors, borderColor: '#12121a', borderWidth: 3, hoverBorderWidth: 0 }] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      cutout: '65%',
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => {
+              const pct = total > 0 ? (ctx.raw/total*100).toFixed(1) : 0;
+              return ` ${ctx.label}: ${fBRL(ctx.raw)} (${pct}%)`;
+            }
+          },
+          backgroundColor: '#1a1a26', borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1,
+          titleColor: '#f0f0f8', bodyColor: '#9090b0', padding: 10
+        }
+      }
+    }
+  });
+}
+
+// ===================== PDV TABLE =====================
+function renderPdvTable() {
+  const d = getMonthData(2026, selectedMonth, null); // always show all PDVs for ranking
+  if (!d) return;
+
+  const totalRec = d.pdv.reduce((a,b) => a + b.receita, 0);
+  const tbody = document.getElementById('pdvTableBody');
+
+  tbody.innerHTML = d.pdv.map((p, i) => {
+    const share = totalRec > 0 ? (p.receita/totalRec*100).toFixed(1) : 0;
+    const rankClass = i===0 ? 'top1' : i===1 ? 'top2' : i===2 ? 'top3' : '';
+    const isSelected = selectedPdv === p.pdv_clean;
+    return `
+      <tr class="pdv-row${isSelected ? ' selected' : ''}" onclick="selectPdv('${p.pdv_clean.replace(/'/g,"\\'")}')">
+        <td>
+          <div class="pdv-name">
+            <span class="pdv-rank ${rankClass}">${i+1}</span>
+            <div>
+              <div>${p.pdv_clean}</div>
+              <div class="bar-mini"><div class="bar-mini-fill" style="width:${share}%"></div></div>
+            </div>
+          </div>
+        </td>
+        <td class="val-green">${fBRL(p.receita)}</td>
+        <td style="color:var(--text2)">${p.tickets}</td>
+        <td><span style="color:var(--text3);font-size:11px">${share}%</span></td>
+      </tr>
+    `;
+  }).join('');
+
+  // PDV insight
+  const top3Rec = d.pdv.slice(0,3).reduce((a,b)=>a+b.receita,0);
+  const top3Share = totalRec > 0 ? (top3Rec/totalRec*100).toFixed(0) : 0;
+  const pdvInsightEl = document.getElementById('pdvInsight');
+  pdvInsightEl.className = top3Share > 70 ? 'chart-insight warning' : 'chart-insight';
+  pdvInsightEl.textContent = `Os 3 maiores PDVs concentram ${top3Share}% da receita do mês. ${top3Share > 70 ? 'Concentração elevada — risco operacional se um desses PDVs desacelerar.' : 'Concentração dentro de níveis aceitáveis.'} Clique em um PDV para filtrar todo o dashboard.`;
+}
+
+// ===================== VIAÇÃO CHART =====================
+function renderViacaoChart() {
+  const d = getMonthData(2026, selectedMonth, selectedPdv);
+  if (!d || !d.viacao.length) return;
+
+  const top = d.viacao.slice(0, 6);
+  const labels = top.map(v => v.Empresa.replace(' Ltda','').replace(' S A','').replace('Viacao ','').replace('Viação ',''));
+  const values = top.map(v => Math.round(v.receita));
+
+  const wrapEl = document.getElementById('viacaoChartWrap');
+  const h = Math.max(220, top.length * 44 + 40);
+  wrapEl.style.height = h + 'px';
+
+  if (charts.viacao) charts.viacao.destroy();
+  charts.viacao = new Chart(document.getElementById('chartViacao'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Receita',
+        data: values,
+        backgroundColor: VIA_COLORS.slice(0, top.length),
+        borderRadius: 6,
+        borderSkipped: false
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: { label: ctx => ` ${fBRL(ctx.raw)}` },
+          backgroundColor: '#1a1a26', borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1,
+          titleColor: '#f0f0f8', bodyColor: '#9090b0', padding: 10
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: 'rgba(255,255,255,0.04)' },
+          ticks: { color: '#5a5a7a', font: { size: 10 }, callback: v => 'R$ ' + (v/1000).toFixed(0) + 'k' }
+        },
+        y: {
+          grid: { display: false },
+          ticks: { color: '#9090b0', font: { size: 11 } }
+        }
+      }
+    }
+  });
+
+  const top1 = top[0];
+  const totalVia = top.reduce((a,b)=>a+b.receita,0);
+  const top1Share = totalVia > 0 ? (top1.receita/totalVia*100).toFixed(0) : 0;
+  const el = document.getElementById('viacaoInsight');
+  el.className = 'chart-insight';
+  el.textContent = `Guanabara lidera com ${top1Share}% da receita (${fBRL(top1.receita)}), consolidando a posição dominante do Grupo. ${top.length > 1 ? `${labels[1]} aparece em 2º com ${fBRL(top[1].receita)}.` : ''}`;
+}
+
+// ===================== TICKET MÉDIO CHART =====================
+function renderTicketMedioChart() {
+  const months = [1,2,3,4,5,6];
+  const labels = months.map(m => MONTHS_PT[m]);
+  const data26 = months.map(m => { const d = RAW.data_2026[String(m)]; return d ? Math.round(d.ticket_medio) : 0; });
+  const data25 = months.map(m => { const d = RAW.data_2025[String(m)]; return d ? Math.round(d.ticket_medio) : 0; });
+
+  const cur26 = data26[selectedMonth-1];
+  const cur25 = data25[selectedMonth-1];
+  const delta = fDelta(cur26, cur25);
+  const sign = delta >= 0 ? '+' : '';
+
+  const el = document.getElementById('ticketMedioInsight');
+  el.className = 'chart-insight' + (delta >= 0 ? '' : ' warning');
+  el.textContent = `Ticket médio em ${MONTHS_FULL[selectedMonth]}/2026: R$ ${cur26} vs R$ ${cur25} em 2025 (${sign}${delta?.toFixed(1)||'—'}% YoY). Crescimento sinaliza melhora no mix de classes vendidas.`;
+
+  if (charts.tm) charts.tm.destroy();
+  charts.tm = new Chart(document.getElementById('chartTicketMedio'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label:'2026', data: data26, borderColor:'#f97316', backgroundColor:'rgba(249,115,22,0.08)', borderWidth:2.5, pointBackgroundColor: data26.map((_,i)=>i===selectedMonth-1?'#f97316':'transparent'), pointRadius: data26.map((_,i)=>i===selectedMonth-1?5:3), tension:0.35, fill:true },
+        { label:'2025', data: data25, borderColor:'rgba(168,85,247,0.45)', backgroundColor:'transparent', borderDash:[5,4], borderWidth:1.5, pointRadius: data25.map((_,i)=>i===selectedMonth-1?4:2), tension:0.35, fill:false }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: {
+        callbacks: { label: ctx => ` ${ctx.dataset.label}: R$ ${ctx.raw}` },
+        backgroundColor: '#1a1a26', borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1,
+        titleColor: '#f0f0f8', bodyColor: '#9090b0', padding: 10
+      }},
+      scales: {
+        x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color:'#5a5a7a', font:{size:11} } },
+        y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color:'#5a5a7a', font:{size:11}, callback: v => 'R$ '+v } }
+      }
+    }
+  });
+}
+
+// ===================== CANCELAMENTO CHART =====================
+function renderCancelChart() {
+  const months = [1,2,3,4,5,6];
+  const labels = months.map(m => MONTHS_PT[m]);
+  const data26 = months.map(m => RAW.data_2026[String(m)]?.taxa_cancel || 0);
+  const data25 = months.map(m => RAW.data_2025[String(m)]?.taxa_cancel || 0);
+
+  const cur26 = data26[selectedMonth-1];
+  const cur25 = data25[selectedMonth-1];
+
+  const el = document.getElementById('cancelInsight');
+  const isAlert = cur26 > 20;
+  el.className = 'chart-insight' + (isAlert ? ' alert' : cur26 > 15 ? ' warning' : '');
+  el.textContent = isAlert
+    ? `⚠ Taxa de ${cur26.toFixed(1)}% em ${MONTHS_FULL[selectedMonth]}/2026 está acima do limiar crítico (20%). Investigar causas por PDV — cancelamentos elevados consomem receita e sobrecarregam o operacional.`
+    : `Taxa de ${cur26.toFixed(1)}% em ${MONTHS_FULL[selectedMonth]}/2026 vs ${cur25.toFixed(1)}% em 2025. ${cur26 > cur25 ? 'Atenção: tendência de alta em relação ao ano anterior.' : 'Dentro de patamar estável.'}`;
+
+  if (charts.cancel) charts.cancel.destroy();
+  charts.cancel = new Chart(document.getElementById('chartCancel'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label:'2026', data: data26, backgroundColor: data26.map((v,i) => i===selectedMonth-1 ? '#ef4444' : 'rgba(239,68,68,0.35)'), borderRadius:6, borderSkipped:false },
+        { label:'2025', data: data25, backgroundColor: data25.map((v,i) => i===selectedMonth-1 ? 'rgba(239,68,68,0.3)' : 'rgba(239,68,68,0.12)'), borderRadius:6, borderSkipped:false }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: {
+        callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.raw.toFixed(1)}%` },
+        backgroundColor: '#1a1a26', borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1,
+        titleColor: '#f0f0f8', bodyColor: '#9090b0', padding: 10
+      }},
+      scales: {
+        x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color:'#5a5a7a', font:{size:11} } },
+        y: {
+          grid: { color: 'rgba(255,255,255,0.04)' },
+          ticks: { color:'#5a5a7a', font:{size:11}, callback: v => v+'%' },
+          max: 35
+        }
+      }
+    }
+  });
+}
+
+// ===================== INTERACTIONS =====================
+function selectPdv(pdvClean) {
+  if (selectedPdv === pdvClean) {
+    clearPdvFilter();
+    return;
+  }
+  selectedPdv = pdvClean;
+  document.getElementById('filterBannerText').textContent = pdvClean;
+  document.getElementById('filterBanner').classList.add('visible');
+  document.getElementById('clearFilterBtn').classList.add('visible');
+  renderAll();
+}
+
+function clearPdvFilter() {
+  selectedPdv = null;
+  document.getElementById('filterBanner').classList.remove('visible');
+  document.getElementById('clearFilterBtn').classList.remove('visible');
+  renderAll();
+}
+
+function selectMonth(m) {
+  selectedMonth = m;
+  clearPdvFilter();
+  buildPeriodSelector();
+  renderAll();
+}
+
+function buildPeriodSelector() {
+  const container = document.getElementById('periodSelector');
+  const available = [1,2,3,4,5,6];
+  container.innerHTML = available.map(m =>
+    `<button class="period-btn${m===selectedMonth?' active':''}" onclick="selectMonth(${m})">${MONTHS_PT[m]}</button>`
+  ).join('');
+  container.style.display = currentView === 'mensal' ? 'flex' : 'none';
+}
+
+// ===================== GEO DATA =====================
+const GEO = {"data_2025":{"1":{"regioes":[{"regiao_orig":"Sudeste","receita":16239.91,"tickets":82},{"regiao_orig":"Nordeste","receita":15012.58,"tickets":52},{"regiao_orig":"Centro-Oeste","receita":7403.58,"tickets":30},{"regiao_orig":"Sul","receita":2716.62,"tickets":6}],"cidades_origem":[{"Origem":"RIO DE JANEIRO (NOVO RIO) - RJ","receita":5175.53,"tickets":23},{"Origem":"FEIRA DE SANTANA - BA","receita":3828.47,"tickets":6},{"Origem":"FORTALEZA - CE","receita":3722.15,"tickets":16},{"Origem":"GOIANIA - GO","receita":3497.62,"tickets":14},{"Origem":"SAO PAULO (TIETÊ) - SP","receita":3206.2,"tickets":14},{"Origem":"BELO HORIZONTE - MG","receita":3021.2,"tickets":15},{"Origem":"BRASILIA - DF","receita":2987.96,"tickets":13},{"Origem":"TERESINA - PI","receita":1899.66,"tickets":3},{"Origem":"NITEROI - RJ","receita":1397.72,"tickets":5},{"Origem":"CURITIBA - PR","receita":1298.25,"tickets":3}],"cidades_destino":[{"Destino":"BRASILIA - DF","receita":5976.32,"tickets":17},{"Destino":"GOIANIA - GO","receita":5355.26,"tickets":10},{"Destino":"RIO DE JANEIRO (NOVO RIO) - RJ","receita":4416.77,"tickets":25},{"Destino":"FORTALEZA - CE","receita":3888.39,"tickets":14},{"Destino":"BELO HORIZONTE - MG","receita":3356.62,"tickets":15},{"Destino":"RIBEIRAO PRETO - SP","receita":2035.68,"tickets":7},{"Destino":"JUAZEIRO DO NORTE - CE","receita":1454.66,"tickets":7},{"Destino":"CAMPINA GRANDE - PB","receita":1334.89,"tickets":2},{"Destino":"SALVADOR - BA","receita":1298.25,"tickets":3},{"Destino":"CAMPO GRANDE - MS","receita":954.68,"tickets":3}],"rotas":[{"rota":"BELO HORIZONTE - MG → RIO DE JANEIRO (NOVO RIO) - RJ","receita":2104.42,"tickets":11,"viacao":"Util"},{"rota":"FEIRA DE SANTANA - BA → BRASILIA - DF","receita":1788.72,"tickets":3,"viacao":"Rapido Federal"},{"rota":"FORTALEZA - CE → JUAZEIRO DO NORTE - CE","receita":1454.66,"tickets":7,"viacao":"Guanabara"},{"rota":"FEIRA DE SANTANA - BA → GOIANIA - GO","receita":1435.84,"tickets":2,"viacao":"Rapido Federal"},{"rota":"SAO PAULO (TIETÊ) - SP → BRASILIA - DF","receita":1432.89,"tickets":4,"viacao":"Real Expresso"},{"rota":"NITEROI - RJ → BELO HORIZONTE - MG","receita":1397.72,"tickets":5,"viacao":"Util"},{"rota":"RIO DE JANEIRO (NOVO RIO) - RJ → BELO HORIZONTE - MG","receita":1341.22,"tickets":7,"viacao":"Util"},{"rota":"RIO DE JANEIRO (NOVO RIO) - RJ → GOIANIA - GO","receita":1338.26,"tickets":2,"viacao":"Real Expresso"},{"rota":"RIO DE JANEIRO (NOVO RIO) - RJ → CAMPINA GRANDE - PB","receita":1334.89,"tickets":2,"viacao":"Guanabara"},{"rota":"GOIANIA - GO → SALVADOR - BA","receita":1298.25,"tickets":3,"viacao":"Rapido Federal"},{"rota":"CURITIBA - PR → GOIANIA - GO","receita":1298.25,"tickets":3,"viacao":"Real Expresso"},{"rota":"PORTO ALEGRE - RS → BRASILIA - DF","receita":943.17,"tickets":1,"viacao":"Real Expresso"},{"rota":"JUAZEIRO DO NORTE - CE → FORTALEZA - CE","receita":908.42,"tickets":4,"viacao":"Guanabara"},{"rota":"SANTOS - SP → RIO DE JANEIRO (NOVO RIO) - RJ","receita":895.66,"tickets":2,"viacao":"Sampaio"},{"rota":"BRASILIA - DF → CAMPO MAIOR - PI","receita":846.54,"tickets":3,"viacao":"Guanabara"}]},"2":{"regioes":[{"regiao_orig":"Sudeste","receita":22780.85,"tickets":85},{"regiao_orig":"Nordeste","receita":20557.83,"tickets":66},{"regiao_orig":"Centro-Oeste","receita":6896.31,"tickets":27},{"regiao_orig":"Sul","receita":2398.82,"tickets":8}],"cidades_origem":[{"Origem":"FORTALEZA - CE","receita":8338.01,"tickets":25},{"Origem":"SAO PAULO (TIETÊ) - SP","receita":7533.49,"tickets":18},{"Origem":"GOIANIA - GO","receita":4324.17,"tickets":15},{"Origem":"TERESINA - PI","receita":3438.87,"tickets":7},{"Origem":"NITEROI - RJ","receita":3319.6,"tickets":10},{"Origem":"JUAZEIRO DO NORTE - CE","receita":3030.91,"tickets":13},{"Origem":"BELO HORIZONTE - MG","receita":2771.6,"tickets":9},{"Origem":"RIO DE JANEIRO (NOVO RIO) - RJ","receita":2231.98,"tickets":13},{"Origem":"RIBEIRAO PRETO - SP","receita":2053.9,"tickets":8},{"Origem":"BRASILIA - DF","receita":2052.95,"tickets":11}],"cidades_destino":[{"Destino":"BELO HORIZONTE - MG","receita":5951.08,"tickets":19},{"Destino":"FORTALEZA - CE","receita":5317.27,"tickets":21},{"Destino":"SAO PAULO (TIETÊ) - SP","receita":4815.54,"tickets":12},{"Destino":"CAMPINA GRANDE - PB","receita":4271.9,"tickets":5},{"Destino":"BRASILIA - DF","receita":4203.13,"tickets":14},{"Destino":"RIO DE JANEIRO (NOVO RIO) - RJ","receita":3306.62,"tickets":16},{"Destino":"GOIANIA - GO","receita":2906.29,"tickets":7},{"Destino":"JUAZEIRO DO NORTE - CE","receita":2752.34,"tickets":13},{"Destino":"RIBEIRAO PRETO - SP","receita":2145.54,"tickets":11},{"Destino":"RECIFE - PE","receita":2139.41,"tickets":6}],"rotas":[{"rota":"SAO PAULO (TIETÊ) - SP → CAMPINA GRANDE - PB","receita":4271.9,"tickets":5,"viacao":"Guanabara"},{"rota":"NITEROI - RJ → BELO HORIZONTE - MG","receita":3319.6,"tickets":10,"viacao":"Util"},{"rota":"JUAZEIRO DO NORTE - CE → FORTALEZA - CE","receita":3030.91,"tickets":13,"viacao":"Guanabara"},{"rota":"FORTALEZA - CE → JUAZEIRO DO NORTE - CE","receita":2752.34,"tickets":13,"viacao":"Guanabara"},{"rota":"FORTALEZA - CE → RECIFE - PE","receita":2139.41,"tickets":6,"viacao":"Guanabara"},{"rota":"TERESINA - PI → BRASILIA - DF","receita":1880.16,"tickets":4,"viacao":"Guanabara"},{"rota":"FORTALEZA - CE → SAO PAULO (TIETÊ) - SP","receita":1757.14,"tickets":2,"viacao":"Guanabara"},{"rota":"BELO HORIZONTE - MG → RIO DE JANEIRO (NOVO RIO) - RJ","receita":1625.97,"tickets":6,"viacao":"Util"},{"rota":"FOZ DO IGUACU - PR → CURITIBA - PR","receita":1516.25,"tickets":5,"viacao":"Auto Viacao Catarinense Ltda"},{"rota":"TERESINA - PI → SAO PAULO (TIETÊ) - SP","receita":1454.88,"tickets":2,"viacao":"Guanabara"},{"rota":"GOIANIA - GO → CANTO DO BURITI - PI","receita":1371.33,"tickets":3,"viacao":"Guanabara"},{"rota":"SANTOS - SP → UBERLANDIA - MG","receita":1260.98,"tickets":5,"viacao":"Real Expresso"},{"rota":"RIBEIRAO PRETO - SP → SAO PAULO (TIETÊ) - SP","receita":1255.56,"tickets":6,"viacao":"Viacao Cometa S A"},{"rota":"BRASILIA - DF → RIBEIRAO PRETO - SP","receita":1113.24,"tickets":6,"viacao":"Rapido Federal"},{"rota":"SAO PAULO (TIETÊ) - SP → RIBEIRAO PRETO - SP","receita":1032.3,"tickets":5,"viacao":"Viacao Cometa S A"}]},"3":{"regioes":[{"regiao_orig":"Sudeste","receita":19276.57,"tickets":87},{"regiao_orig":"Nordeste","receita":7835.34,"tickets":31},{"regiao_orig":"Centro-Oeste","receita":6868.75,"tickets":20},{"regiao_orig":"Sul","receita":2829.56,"tickets":11},{"regiao_orig":"Norte","receita":1128.47,"tickets":3}],"cidades_origem":[{"Origem":"SAO PAULO (TIETÊ) - SP","receita":5971.64,"tickets":21},{"Origem":"GOIANIA - GO","receita":5162.5,"tickets":12},{"Origem":"RIO DE JANEIRO (NOVO RIO) - RJ","receita":4836.51,"tickets":19},{"Origem":"FORTALEZA - CE","receita":4120.91,"tickets":15},{"Origem":"RIBEIRAO PRETO - SP","receita":1742.95,"tickets":9},{"Origem":"BRASILIA - DF","receita":1706.25,"tickets":8},{"Origem":"FOZ DO IGUACU - PR","receita":1421.92,"tickets":4},{"Origem":"CABO FRIO - RJ","receita":1320.06,"tickets":8},{"Origem":"BELO HORIZONTE - MG","receita":905.15,"tickets":5},{"Origem":"TERESINA - PI","receita":885.29,"tickets":3}],"cidades_destino":[{"Destino":"SAO PAULO (TIETÊ) - SP","receita":4314.83,"tickets":17},{"Destino":"RIO DE JANEIRO (NOVO RIO) - RJ","receita":3857.95,"tickets":16},{"Destino":"FORTALEZA - CE","receita":2975.89,"tickets":12},{"Destino":"GOIANIA - GO","receita":2712.97,"tickets":12},{"Destino":"SALVADOR - BA","receita":2598.86,"tickets":6},{"Destino":"PATOS - PB","receita":1986.44,"tickets":3},{"Destino":"CURITIBA - PR","receita":1702.04,"tickets":7},{"Destino":"TERESINA - PI","receita":1536.63,"tickets":5},{"Destino":"RIBEIRAO PRETO - SP","receita":1527.5,"tickets":8},{"Destino":"BELO HORIZONTE - MG","receita":1424.29,"tickets":8}],"rotas":[{"rota":"SAO PAULO (TIETÊ) - SP → RIO DE JANEIRO (NOVO RIO) - RJ","receita":2646.75,"tickets":9,"viacao":"Expresso Do Sul S A"},{"rota":"RIO DE JANEIRO (NOVO RIO) - RJ → SAO PAULO (TIETÊ) - SP","receita":2213.56,"tickets":6,"viacao":"Auto Viacao 1001 Ltda"},{"rota":"GOIANIA - GO → SALVADOR - BA","receita":1954.1,"tickets":4,"viacao":"Rapido Federal"},{"rota":"RIBEIRAO PRETO - SP → SAO PAULO (TIETÊ) - SP","receita":1590.88,"tickets":8,"viacao":"Viacao Cometa S A"},{"rota":"FORTALEZA - CE → JUAZEIRO DO NORTE - CE","receita":1346.64,"tickets":7,"viacao":"Guanabara"},{"rota":"BRASILIA - DF → PATOS - PB","receita":1291.48,"tickets":2,"viacao":"Guanabara"},{"rota":"GOIANIA - GO → COLONIA DO GURGUEIA - PI","receita":1237.74,"tickets":3,"viacao":"Guanabara"},{"rota":"CABO FRIO - RJ → BELO HORIZONTE - MG","receita":1181.39,"tickets":7,"viacao":"Util"},{"rota":"SAO PAULO (TIETÊ) - SP → RIBEIRAO PRETO - SP","receita":1061.33,"tickets":5,"viacao":"Viacao Cometa S A"},{"rota":"GOIANIA - GO → CURITIBA - PR","receita":942.16,"tickets":2,"viacao":"Real Expresso"},{"rota":"FORTALEZA - CE → GOIANIA - GO","receita":934.78,"tickets":1,"viacao":"Guanabara"},{"rota":"EMBU DAS ARTES - SP → JARAGUA DO SUL - SC","receita":855.32,"tickets":4,"viacao":"Auto Viacao Catarinense Ltda"},{"rota":"SAO PAULO (TIETÊ) - SP → FORTALEZA - CE","receita":845.05,"tickets":1,"viacao":"Guanabara"},{"rota":"JUAZEIRO DO NORTE - CE → FORTALEZA - CE","receita":784.91,"tickets":4,"viacao":"Guanabara"},{"rota":"RIO DE JANEIRO (NOVO RIO) - RJ → SAO PAULO (BARRA FUNDA) - SP","receita":773.52,"tickets":3,"viacao":"Auto Viacao Catarinense Ltda"}]},"4":{"regioes":[{"regiao_orig":"Sudeste","receita":21782.97,"tickets":98},{"regiao_orig":"Nordeste","receita":20368.9,"tickets":74},{"regiao_orig":"Centro-Oeste","receita":7212.57,"tickets":19},{"regiao_orig":"Sul","receita":3005.11,"tickets":8},{"regiao_orig":"Norte","receita":1226.89,"tickets":4}],"cidades_origem":[{"Origem":"FORTALEZA - CE","receita":5972.35,"tickets":23},{"Origem":"SAO PAULO (TIETÊ) - SP","receita":5523.33,"tickets":15},{"Origem":"BELO HORIZONTE - MG","receita":4748.8,"tickets":26},{"Origem":"GOIANIA - GO","receita":4069.77,"tickets":9},{"Origem":"RIO DE JANEIRO (NOVO RIO) - RJ","receita":2961.19,"tickets":17},{"Origem":"BRASILIA - DF","receita":2932.5,"tickets":9},{"Origem":"CABO FRIO - RJ","receita":2651.29,"tickets":17},{"Origem":"TERESINA - PI","receita":2515.02,"tickets":9},{"Origem":"CAMPO MAIOR - PI","receita":2232.0,"tickets":4},{"Origem":"JUAZEIRO DO NORTE - CE","receita":2125.13,"tickets":12}],"cidades_destino":[{"Destino":"FORTALEZA - CE","receita":7322.47,"tickets":31},{"Destino":"BELO HORIZONTE - MG","receita":6464.46,"tickets":30},{"Destino":"SAO PAULO (TIETÊ) - SP","receita":5702.92,"tickets":19},{"Destino":"RIO DE JANEIRO (NOVO RIO) - RJ","receita":4006.05,"tickets":18},{"Destino":"GOIANIA - GO","receita":3132.7,"tickets":6},{"Destino":"BELEM - PA","receita":2653.56,"tickets":5},{"Destino":"SAO LUIS - MA","receita":2308.38,"tickets":6},{"Destino":"TERESINA - PI","receita":1926.31,"tickets":6},{"Destino":"JUAZEIRO DO NORTE - CE","receita":1860.99,"tickets":10},{"Destino":"BRASILIA - DF","receita":1858.28,"tickets":5}],"rotas":[{"rota":"CABO FRIO - RJ → BELO HORIZONTE - MG","receita":2651.29,"tickets":17,"viacao":"Util"},{"rota":"FORTALEZA - CE → SAO LUIS - MA","receita":2308.38,"tickets":6,"viacao":"Guanabara"},{"rota":"CAMPO MAIOR - PI → GOIANIA - GO","receita":2232.0,"tickets":4,"viacao":"Guanabara"},{"rota":"SAO PAULO (TIETÊ) - SP → RIO DE JANEIRO (NOVO RIO) - RJ","receita":2230.53,"tickets":5,"viacao":"Expresso Do Sul S A"},{"rota":"JUAZEIRO DO NORTE - CE → FORTALEZA - CE","receita":2125.13,"tickets":12,"viacao":"Guanabara"},{"rota":"SAO LUIS - MA → FORTALEZA - CE","receita":1895.22,"tickets":6,"viacao":"Guanabara"},{"rota":"FORTALEZA - CE → JUAZEIRO DO NORTE - CE","receita":1860.99,"tickets":10,"viacao":"Guanabara"},{"rota":"GOIANIA - GO → BELEM - PA","receita":1858.74,"tickets":3,"viacao":"Real Expresso"},{"rota":"BELO HORIZONTE - MG → CABO FRIO - RJ","receita":1451.61,"tickets":9,"viacao":"Util"},{"rota":"BRASILIA - DF → PICOS - PI","receita":1272.09,"tickets":3,"viacao":"Guanabara"},{"rota":"RIBEIRAO PRETO - SP → SAO PAULO (TIETÊ) - SP","receita":1209.35,"tickets":5,"viacao":"Viacao Cometa S A"},{"rota":"RIO DE JANEIRO (NOVO RIO) - RJ → SAO PAULO (TIETÊ) - SP","receita":1143.15,"tickets":5,"viacao":"Auto Viacao 1001 Ltda"},{"rota":"TERESINA - PI → FORTALEZA - CE","receita":1132.84,"tickets":4,"viacao":"Guanabara"},{"rota":"BELO HORIZONTE - MG → RIO DE JANEIRO (NOVO RIO) - RJ","receita":1100.66,"tickets":9,"viacao":"Util"},{"rota":"MARABA - PA → TERESINA - PI","receita":1046.91,"tickets":3,"viacao":"Guanabara"}]},"5":{"regioes":[{"regiao_orig":"Nordeste","receita":38127.36,"tickets":160},{"regiao_orig":"Sudeste","receita":34604.67,"tickets":178},{"regiao_orig":"Centro-Oeste","receita":19620.36,"tickets":50},{"regiao_orig":"Sul","receita":4291.8,"tickets":23},{"regiao_orig":"Norte","receita":1380.31,"tickets":6}],"cidades_origem":[{"Origem":"BRASILIA - DF","receita":14630.46,"tickets":36},{"Origem":"BELO HORIZONTE - MG","receita":9750.03,"tickets":47},{"Origem":"PICOS - PI","receita":6614.79,"tickets":13},{"Origem":"FORTALEZA - CE","receita":6478.13,"tickets":36},{"Origem":"RIO DE JANEIRO (NOVO RIO) - RJ","receita":5610.17,"tickets":36},{"Origem":"SAO PAULO (TIETÊ) - SP","receita":5253.67,"tickets":17},{"Origem":"GOIANIA - GO","receita":3775.65,"tickets":11},{"Origem":"TERESINA - PI","receita":3413.25,"tickets":12},{"Origem":"CABO FRIO - RJ","receita":3121.05,"tickets":21},{"Origem":"CURITIBA - PR","receita":2306.95,"tickets":13}],"cidades_destino":[{"Destino":"RIO DE JANEIRO (NOVO RIO) - RJ","receita":10945.37,"tickets":52},{"Destino":"BRASILIA - DF","receita":8818.73,"tickets":22},{"Destino":"BELO HORIZONTE - MG","receita":7095.49,"tickets":35},{"Destino":"FORTALEZA - CE","receita":6833.3,"tickets":43},{"Destino":"GOIANIA - GO","receita":6385.68,"tickets":14},{"Destino":"PICOS - PI","receita":5328.95,"tickets":12},{"Destino":"TERESINA - PI","receita":4633.78,"tickets":16},{"Destino":"JUAZEIRO DO NORTE - CE","receita":3730.51,"tickets":11},{"Destino":"SAO PAULO (TIETÊ) - SP","receita":3719.05,"tickets":21},{"Destino":"CURITIBA - PR","receita":3279.95,"tickets":15}],"rotas":[{"rota":"PICOS - PI → BRASILIA - DF","receita":6028.94,"tickets":12,"viacao":"Guanabara"},{"rota":"BRASILIA - DF → PICOS - PI","receita":4934.39,"tickets":11,"viacao":"Guanabara"},{"rota":"BELO HORIZONTE - MG → RIO DE JANEIRO (NOVO RIO) - RJ","receita":4301.04,"tickets":19,"viacao":"Util"},{"rota":"BRASILIA - DF → RIO DE JANEIRO (NOVO RIO) - RJ","receita":2899.61,"tickets":8,"viacao":"Util"},{"rota":"CABO FRIO - RJ → BELO HORIZONTE - MG","receita":2864.61,"tickets":18,"viacao":"Util"},{"rota":"BELO HORIZONTE - MG → CABO FRIO - RJ","receita":2635.92,"tickets":18,"viacao":"Util"},{"rota":"BRASILIA - DF → JUAZEIRO DO NORTE - CE","receita":2237.34,"tickets":3,"viacao":"Guanabara"},{"rota":"TERESINA - PI → MARABA - PA","receita":2050.08,"tickets":7,"viacao":"Guanabara"},{"rota":"NITEROI - RJ → BELO HORIZONTE - MG","receita":1849.93,"tickets":6,"viacao":"Util"},{"rota":"FLORIANO - PI → GOIANIA - GO","receita":1785.34,"tickets":4,"viacao":"Guanabara"},{"rota":"SAO PAULO (TIETÊ) - SP → CAMPINA GRANDE - PB","receita":1577.62,"tickets":2,"viacao":"Guanabara"},{"rota":"CAMPO MAIOR - PI → GOIANIA - GO","receita":1555.83,"tickets":3,"viacao":"Guanabara"},{"rota":"GOIANIA - GO → CURITIBA - PR","receita":1554.99,"tickets":3,"viacao":"Real Expresso"},{"rota":"RIBEIRAO PRETO - SP → SAO PAULO (TIETÊ) - SP","receita":1527.34,"tickets":8,"viacao":"Viacao Cometa S A"},{"rota":"FORTALEZA - CE → JUAZEIRO DO NORTE - CE","receita":1493.17,"tickets":8,"viacao":"Guanabara"}]},"6":{"regioes":[{"regiao_orig":"Nordeste","receita":56034.07,"tickets":248},{"regiao_orig":"Sudeste","receita":28090.92,"tickets":139},{"regiao_orig":"Centro-Oeste","receita":9774.25,"tickets":28},{"regiao_orig":"Sul","receita":4187.44,"tickets":11},{"regiao_orig":"Norte","receita":616.19,"tickets":4}],"cidades_origem":[{"Origem":"FORTALEZA - CE","receita":17312.72,"tickets":95},{"Origem":"JUAZEIRO DO NORTE - CE","receita":11312.18,"tickets":68},{"Origem":"BELO HORIZONTE - MG","receita":7697.87,"tickets":39},{"Origem":"BRASILIA - DF","receita":5858.34,"tickets":18},{"Origem":"TERESINA - PI","receita":4276.54,"tickets":20},{"Origem":"SAO PAULO (TIETÊ) - SP","receita":4157.09,"tickets":12},{"Origem":"CURRAIS NOVOS - RN","receita":2969.94,"tickets":3},{"Origem":"PETROLINA - PE","receita":2897.44,"tickets":7},{"Origem":"GOIANIA - GO","receita":2777.66,"tickets":7},{"Origem":"CABO FRIO - RJ","receita":2688.91,"tickets":16}],"cidades_destino":[{"Destino":"FORTALEZA - CE","receita":19535.39,"tickets":101},{"Destino":"JUAZEIRO DO NORTE - CE","receita":11030.93,"tickets":65},{"Destino":"GOIANIA - GO","receita":10608.55,"tickets":24},{"Destino":"RIO DE JANEIRO (NOVO RIO) - RJ","receita":6459.75,"tickets":31},{"Destino":"BELO HORIZONTE - MG","receita":5541.96,"tickets":30},{"Destino":"BRASILIA - DF","receita":4756.94,"tickets":17},{"Destino":"TERESINA - PI","receita":4748.61,"tickets":13},{"Destino":"CABO FRIO - RJ","receita":3033.3,"tickets":18},{"Destino":"SAO LUIS - MA","receita":1889.58,"tickets":9},{"Destino":"RECIFE - PE","receita":1848.22,"tickets":8}],"rotas":[{"rota":"JUAZEIRO DO NORTE - CE → FORTALEZA - CE","receita":11312.18,"tickets":68,"viacao":"Guanabara"},{"rota":"FORTALEZA - CE → JUAZEIRO DO NORTE - CE","receita":10903.98,"tickets":64,"viacao":"Guanabara"},{"rota":"BELO HORIZONTE - MG → RIO DE JANEIRO (NOVO RIO) - RJ","receita":3444.2,"tickets":16,"viacao":"Util"},{"rota":"BELO HORIZONTE - MG → CABO FRIO - RJ","receita":3033.3,"tickets":18,"viacao":"Util"},{"rota":"CURRAIS NOVOS - RN → GOIANIA - GO","receita":2969.94,"tickets":3,"viacao":"Guanabara"},{"rota":"PETROLINA - PE → FORTALEZA - CE","receita":2897.44,"tickets":7,"viacao":"Guanabara"},{"rota":"CABO FRIO - RJ → BELO HORIZONTE - MG","receita":2688.91,"tickets":16,"viacao":"Util"},{"rota":"FLORIANO - PI → GOIANIA - GO","receita":2337.7,"tickets":4,"viacao":"Guanabara"},{"rota":"PORTO ALEGRE - RS → GOIANIA - GO","receita":2301.6,"tickets":3,"viacao":"Real Expresso"},{"rota":"SAO PAULO (TIETÊ) - SP → TERESINA - PI","receita":2168.18,"tickets":3,"viacao":"Guanabara"},{"rota":"RECIFE - PE → FORTALEZA - CE","receita":2042.24,"tickets":10,"viacao":"Guanabara"},{"rota":"FORTALEZA - CE → RECIFE - PE","receita":1848.22,"tickets":8,"viacao":"Guanabara"},{"rota":"NITEROI - RJ → BELO HORIZONTE - MG","receita":1791.37,"tickets":7,"viacao":"Util"},{"rota":"FORTALEZA - CE → JOAO PESSOA - PB","receita":1766.09,"tickets":8,"viacao":"Guanabara"},{"rota":"BRASILIA - DF → CAMPO MAIOR - PI","receita":1693.98,"tickets":3,"viacao":"Guanabara"}]},"7":{"regioes":[{"regiao_orig":"Nordeste","receita":93262.87,"tickets":353},{"regiao_orig":"Sudeste","receita":55588.3,"tickets":220},{"regiao_orig":"Centro-Oeste","receita":23439.44,"tickets":66},{"regiao_orig":"Sul","receita":5913.86,"tickets":31},{"regiao_orig":"Norte","receita":1945.72,"tickets":7}],"cidades_origem":[{"Origem":"FORTALEZA - CE","receita":20848.13,"tickets":98},{"Origem":"BELO HORIZONTE - MG","receita":15339.91,"tickets":57},{"Origem":"GOIANIA - GO","receita":13301.39,"tickets":37},{"Origem":"JUAZEIRO DO NORTE - CE","receita":13159.53,"tickets":73},{"Origem":"CABO FRIO - RJ","receita":11890.1,"tickets":46},{"Origem":"SALVADOR - BA","receita":9156.89,"tickets":24},{"Origem":"SAO PAULO (TIETÊ) - SP","receita":8111.12,"tickets":31},{"Origem":"RIO DE JANEIRO (NOVO RIO) - RJ","receita":7068.19,"tickets":26},{"Origem":"BRASILIA - DF","receita":6717.74,"tickets":22},{"Origem":"FEIRA DE SANTANA - BA","receita":6436.57,"tickets":16}],"cidades_destino":[{"Destino":"FORTALEZA - CE","receita":22958.09,"tickets":109},{"Destino":"GOIANIA - GO","receita":20320.55,"tickets":45},{"Destino":"CABO FRIO - RJ","receita":14360.34,"tickets":54},{"Destino":"BELO HORIZONTE - MG","receita":13445.1,"tickets":52},{"Destino":"JUAZEIRO DO NORTE - CE","receita":11866.2,"tickets":67},{"Destino":"BRASILIA - DF","receita":9306.09,"tickets":27},{"Destino":"SALVADOR - BA","receita":7555.05,"tickets":18},{"Destino":"BARREIRAS - BA","receita":6385.52,"tickets":15},{"Destino":"RIO DE JANEIRO (NOVO RIO) - RJ","receita":6068.38,"tickets":24},{"Destino":"LUIS EDUARDO MAGALHAES - BA","receita":5960.85,"tickets":16}],"rotas":[{"rota":"BELO HORIZONTE - MG → CABO FRIO - RJ","receita":14279.4,"tickets":53,"viacao":"Util"},{"rota":"JUAZEIRO DO NORTE - CE → FORTALEZA - CE","receita":12148.16,"tickets":71,"viacao":"Guanabara"},{"rota":"FORTALEZA - CE → JUAZEIRO DO NORTE - CE","receita":11866.2,"tickets":67,"viacao":"Guanabara"},{"rota":"CABO FRIO - RJ → BELO HORIZONTE - MG","receita":11812.53,"tickets":45,"viacao":"Util"},{"rota":"PINHEIRO - MA → GOIANIA - GO","receita":5632.47,"tickets":8,"viacao":"Real Expresso"},{"rota":"SALVADOR - BA → BARREIRAS - BA","receita":4808.47,"tickets":11,"viacao":"Rapido Federal"},{"rota":"SALVADOR - BA → LUIS EDUARDO MAGALHAES - BA","receita":3542.49,"tickets":9,"viacao":"Rapido Federal"},{"rota":"BARREIRAS - BA → SALVADOR - BA","receita":3480.76,"tickets":7,"viacao":"Rapido Federal"},{"rota":"SAO PAULO (TIETÊ) - SP → GOIANIA - GO","receita":3346.08,"tickets":8,"viacao":"Real Expresso"},{"rota":"RECIFE - PE → FORTALEZA - CE","receita":2835.37,"tickets":10,"viacao":"Guanabara"},{"rota":"GOIANIA - GO → BELEM - PA","receita":2668.88,"tickets":6,"viacao":"Real Expresso"},{"rota":"ARACAJU - SE → FORTALEZA - CE","receita":2496.78,"tickets":5,"viacao":"Guanabara"},{"rota":"FEIRA DE SANTANA - BA → LUIS EDUARDO MAGALHAES - BA","receita":2418.36,"tickets":7,"viacao":"Rapido Federal"},{"rota":"TERESINA - PI → BREJO SANTO - CE","receita":2408.4,"tickets":9,"viacao":"Guanabara"},{"rota":"BREJO SANTO - CE → FEIRA DE SANTANA - BA","receita":2408.4,"tickets":9,"viacao":"Guanabara"}]},"8":{"regioes":[{"regiao_orig":"Nordeste","receita":80532.51,"tickets":256},{"regiao_orig":"Sudeste","receita":48427.72,"tickets":211},{"regiao_orig":"Centro-Oeste","receita":33247.59,"tickets":91},{"regiao_orig":"Sul","receita":11180.22,"tickets":42},{"regiao_orig":"Norte","receita":4570.25,"tickets":12}],"cidades_origem":[{"Origem":"SALVADOR - BA","receita":17115.62,"tickets":42},{"Origem":"BRASILIA - DF","receita":14927.62,"tickets":43},{"Origem":"GOIANIA - GO","receita":14746.86,"tickets":36},{"Origem":"SAO PAULO (TIETÊ) - SP","receita":12066.94,"tickets":51},{"Origem":"LUIS EDUARDO MAGALHAES - BA","receita":7423.13,"tickets":20},{"Origem":"FORTALEZA - CE","receita":7342.18,"tickets":34},{"Origem":"RIO DE JANEIRO (NOVO RIO) - RJ","receita":7069.35,"tickets":33},{"Origem":"BARREIRAS - BA","receita":6616.43,"tickets":19},{"Origem":"TERESINA - PI","receita":6407.05,"tickets":21},{"Origem":"BELO HORIZONTE - MG","receita":6404.66,"tickets":27}],"cidades_destino":[{"Destino":"GOIANIA - GO","receita":18468.87,"tickets":40},{"Destino":"RIO DE JANEIRO (NOVO RIO) - RJ","receita":12077.5,"tickets":52},{"Destino":"SALVADOR - BA","receita":11961.76,"tickets":33},{"Destino":"SAO PAULO (TIETÊ) - SP","receita":11559.65,"tickets":49},{"Destino":"FORTALEZA - CE","receita":11396.37,"tickets":44},{"Destino":"BELO HORIZONTE - MG","receita":10291.77,"tickets":36},{"Destino":"BRASILIA - DF","receita":8989.4,"tickets":28},{"Destino":"BARREIRAS - BA","receita":7534.13,"tickets":20},{"Destino":"TERESINA - PI","receita":7225.46,"tickets":26},{"Destino":"CURITIBA - PR","receita":6355.91,"tickets":17}],"rotas":[{"rota":"SALVADOR - BA → BARREIRAS - BA","receita":7534.13,"tickets":20,"viacao":"Rapido Federal"},{"rota":"BARREIRAS - BA → SALVADOR - BA","receita":6616.43,"tickets":19,"viacao":"Rapido Federal"},{"rota":"SALVADOR - BA → LUIS EDUARDO MAGALHAES - BA","receita":5858.73,"tickets":15,"viacao":"Rapido Federal"},{"rota":"LUIS EDUARDO MAGALHAES - BA → SALVADOR - BA","receita":4661.37,"tickets":12,"viacao":"Rapido Federal"},{"rota":"NITEROI - RJ → BELO HORIZONTE - MG","receita":3244.64,"tickets":12,"viacao":"Util"},{"rota":"BELO HORIZONTE - MG → RIO DE JANEIRO (NOVO RIO) - RJ","receita":3219.96,"tickets":14,"viacao":"Util"},{"rota":"BRASILIA - DF → RIO DE JANEIRO (NOVO RIO) - RJ","receita":3166.92,"tickets":7,"viacao":"Util"},{"rota":"GOIANIA - GO → CURITIBA - PR","receita":3057.12,"tickets":6,"viacao":"Real Expresso"},{"rota":"CAMPO MAIOR - PI → GOIANIA - GO","receita":2790.0,"tickets":5,"viacao":"Guanabara"},{"rota":"LUIS EDUARDO MAGALHAES - BA → FEIRA DE SANTANA - BA","receita":2761.76,"tickets":8,"viacao":"Rapido Federal"},{"rota":"SAO LUIS - MA → FORTALEZA - CE","receita":2737.5,"tickets":7,"viacao":"Guanabara"},{"rota":"CURITIBA - PR → GOIANIA - GO","receita":2612.02,"tickets":5,"viacao":"Real Expresso"},{"rota":"SALVADOR - BA → GOIANIA - GO","receita":2592.85,"tickets":4,"viacao":"Rapido Federal"},{"rota":"SAO PAULO (TIETÊ) - SP → RIO DE JANEIRO (NOVO RIO) - RJ","receita":2492.11,"tickets":10,"viacao":"Expresso Do Sul S A"},{"rota":"PETROLINA - PE → GOIANIA - GO","receita":2342.01,"tickets":3,"viacao":"Guanabara"}]},"9":{"regioes":[{"regiao_orig":"Nordeste","receita":204135.08,"tickets":802},{"regiao_orig":"Sudeste","receita":92059.47,"tickets":329},{"regiao_orig":"Centro-Oeste","receita":52418.48,"tickets":135},{"regiao_orig":"Sul","receita":14581.73,"tickets":52},{"regiao_orig":"Norte","receita":5972.34,"tickets":15}],"cidades_origem":[{"Origem":"FORTALEZA - CE","receita":41946.9,"tickets":223},{"Origem":"JUAZEIRO DO NORTE - CE","receita":32393.91,"tickets":196},{"Origem":"SALVADOR - BA","receita":30380.06,"tickets":77},{"Origem":"BRASILIA - DF","receita":30071.24,"tickets":79},{"Origem":"RIO DE JANEIRO (NOVO RIO) - RJ","receita":27179.32,"tickets":85},{"Origem":"GOIANIA - GO","receita":18449.12,"tickets":45},{"Origem":"SAO PAULO (TIETÊ) - SP","receita":17860.14,"tickets":53},{"Origem":"TERESINA - PI","receita":15151.49,"tickets":46},{"Origem":"BARREIRAS - BA","receita":12592.81,"tickets":28},{"Origem":"BELO HORIZONTE - MG","receita":10911.71,"tickets":37}],"cidades_destino":[{"Destino":"FORTALEZA - CE","receita":40518.68,"tickets":225},{"Destino":"JUAZEIRO DO NORTE - CE","receita":33530.38,"tickets":192},{"Destino":"BRASILIA - DF","receita":31415.37,"tickets":81},{"Destino":"SAO PAULO (TIETÊ) - SP","receita":29590.29,"tickets":80},{"Destino":"SALVADOR - BA","receita":23674.05,"tickets":57},{"Destino":"GOIANIA - GO","receita":23652.24,"tickets":50},{"Destino":"RIO DE JANEIRO (NOVO RIO) - RJ","receita":19435.62,"tickets":74},{"Destino":"LUIS EDUARDO MAGALHAES - BA","receita":18213.75,"tickets":48},{"Destino":"TERESINA - PI","receita":17514.34,"tickets":50},{"Destino":"BELO HORIZONTE - MG","receita":12819.78,"tickets":45}],"rotas":[{"rota":"FORTALEZA - CE → JUAZEIRO DO NORTE - CE","receita":32118.89,"tickets":185,"viacao":"Guanabara"},{"rota":"JUAZEIRO DO NORTE - CE → FORTALEZA - CE","receita":31384.97,"tickets":185,"viacao":"Guanabara"},{"rota":"RIO DE JANEIRO (NOVO RIO) - RJ → BRASILIA - DF","receita":17088.02,"tickets":37,"viacao":"Util"},{"rota":"SALVADOR - BA → LUIS EDUARDO MAGALHAES - BA","receita":13031.55,"tickets":33,"viacao":"Rapido Federal"},{"rota":"BARREIRAS - BA → SALVADOR - BA","receita":12255.51,"tickets":27,"viacao":"Rapido Federal"},{"rota":"SALVADOR - BA → BARREIRAS - BA","receita":11580.42,"tickets":26,"viacao":"Rapido Federal"},{"rota":"BRASILIA - DF → RIO DE JANEIRO (NOVO RIO) - RJ","receita":11448.62,"tickets":29,"viacao":"Util"},{"rota":"LUIS EDUARDO MAGALHAES - BA → SALVADOR - BA","receita":8206.44,"tickets":21,"viacao":"Rapido Federal"},{"rota":"BELO HORIZONTE - MG → CABO FRIO - RJ","receita":7957.38,"tickets":29,"viacao":"Util"},{"rota":"TERESINA - PI → SAO PAULO (TIETÊ) - SP","receita":7131.93,"tickets":10,"viacao":"Guanabara"},{"rota":"CABO FRIO - RJ → BELO HORIZONTE - MG","receita":6984.22,"tickets":28,"viacao":"Util"},{"rota":"SAO PAULO (TIETÊ) - SP → TERESINA - PI","receita":6586.14,"tickets":9,"viacao":"Guanabara"},{"rota":"FLORIANO - PI → SAO PAULO (TIETÊ) - SP","receita":6463.86,"tickets":9,"viacao":"Guanabara"},{"rota":"FEIRA DE SANTANA - BA → LUIS EDUARDO MAGALHAES - BA","receita":5182.2,"tickets":15,"viacao":"Rapido Federal"},{"rota":"PIRIPIRI - PI → GOIANIA - GO","receita":5089.34,"tickets":9,"viacao":"Guanabara"}]},"10":{"regioes":[{"regiao_orig":"Nordeste","receita":188436.99,"tickets":850},{"regiao_orig":"Sudeste","receita":72876.37,"tickets":306},{"regiao_orig":"Centro-Oeste","receita":35735.08,"tickets":100},{"regiao_orig":"Sul","receita":10525.83,"tickets":32},{"regiao_orig":"Norte","receita":7437.19,"tickets":18}],"cidades_origem":[{"Origem":"FORTALEZA - CE","receita":51850.62,"tickets":284},{"Origem":"JUAZEIRO DO NORTE - CE","receita":37746.4,"tickets":224},{"Origem":"SALVADOR - BA","receita":28326.26,"tickets":73},{"Origem":"BARREIRAS - BA","receita":19587.3,"tickets":54},{"Origem":"GOIANIA - GO","receita":18011.88,"tickets":43},{"Origem":"BELO HORIZONTE - MG","receita":15669.59,"tickets":59},{"Origem":"SAO PAULO (TIETÊ) - SP","receita":15598.73,"tickets":64},{"Origem":"BRASILIA - DF","receita":15151.39,"tickets":47},{"Origem":"CABO FRIO - RJ","receita":11995.56,"tickets":47},{"Origem":"RIO DE JANEIRO (NOVO RIO) - RJ","receita":11356.0,"tickets":44}],"cidades_destino":[{"Destino":"FORTALEZA - CE","receita":49039.15,"tickets":286},{"Destino":"JUAZEIRO DO NORTE - CE","receita":39381.43,"tickets":224},{"Destino":"SALVADOR - BA","receita":23874.86,"tickets":65},{"Destino":"BARREIRAS - BA","receita":18378.1,"tickets":48},{"Destino":"SAO PAULO (TIETÊ) - SP","receita":18005.19,"tickets":54},{"Destino":"BELO HORIZONTE - MG","receita":15403.65,"tickets":57},{"Destino":"TERESINA - PI","receita":13485.58,"tickets":35},{"Destino":"GOIANIA - GO","receita":12813.2,"tickets":34},{"Destino":"CABO FRIO - RJ","receita":12390.87,"tickets":48},{"Destino":"LUIS EDUARDO MAGALHAES - BA","receita":10031.62,"tickets":26}],"rotas":[{"rota":"FORTALEZA - CE → JUAZEIRO DO NORTE - CE","receita":38997.18,"tickets":220,"viacao":"Guanabara"},{"rota":"JUAZEIRO DO NORTE - CE → FORTALEZA - CE","receita":37033.4,"tickets":216,"viacao":"Guanabara"},{"rota":"BARREIRAS - BA → SALVADOR - BA","receita":18303.56,"tickets":49,"viacao":"Rapido Federal"},{"rota":"SALVADOR - BA → BARREIRAS - BA","receita":17229.99,"tickets":45,"viacao":"Rapido Federal"},{"rota":"BELO HORIZONTE - MG → CABO FRIO - RJ","receita":12305.89,"tickets":47,"viacao":"Util"},{"rota":"CABO FRIO - RJ → BELO HORIZONTE - MG","receita":11995.56,"tickets":47,"viacao":"Util"},{"rota":"SALVADOR - BA → LUIS EDUARDO MAGALHAES - BA","receita":9340.66,"tickets":24,"viacao":"Rapido Federal"},{"rota":"FORTALEZA - CE → NATAL - RN","receita":7465.01,"tickets":29,"viacao":"Guanabara"},{"rota":"NATAL - RN → FORTALEZA - CE","receita":6834.25,"tickets":30,"viacao":"Guanabara"},{"rota":"RIO DE JANEIRO (NOVO RIO) - RJ → SAO PAULO (TIETÊ) - SP","receita":6683.66,"tickets":22,"viacao":"Auto Viacao 1001 Ltda"},{"rota":"GOIANIA - GO → CAMPO MAIOR - PI","receita":4461.68,"tickets":8,"viacao":"Guanabara"},{"rota":"SAO PAULO (TIETÊ) - SP → RIBEIRAO PRETO - SP","receita":4275.26,"tickets":20,"viacao":"Viacao Cometa S A"},{"rota":"FOZ DO IGUACU - PR → CURITIBA - PR","receita":4196.7,"tickets":8,"viacao":"Auto Viacao Catarinense Ltda"},{"rota":"SAO PAULO (TIETÊ) - SP → RIO DE JANEIRO (NOVO RIO) - RJ","receita":3911.2,"tickets":15,"viacao":"Auto Viacao 1001 Ltda"},{"rota":"FLORIANO - PI → SAO PAULO (TIETÊ) - SP","receita":3904.4,"tickets":4,"viacao":"Guanabara"}]},"11":{"regioes":[{"regiao_orig":"Nordeste","receita":155585.52,"tickets":662},{"regiao_orig":"Sudeste","receita":74111.28,"tickets":319},{"regiao_orig":"Centro-Oeste","receita":27792.89,"tickets":85},{"regiao_orig":"Sul","receita":17027.74,"tickets":51},{"regiao_orig":"Norte","receita":10068.9,"tickets":17}],"cidades_origem":[{"Origem":"FORTALEZA - CE","receita":48155.26,"tickets":221},{"Origem":"JUAZEIRO DO NORTE - CE","receita":23599.78,"tickets":145},{"Origem":"SALVADOR - BA","receita":21967.12,"tickets":58},{"Origem":"BARREIRAS - BA","receita":17125.75,"tickets":49},{"Origem":"BELO HORIZONTE - MG","receita":16621.55,"tickets":54},{"Origem":"BRASILIA - DF","receita":13245.63,"tickets":38},{"Origem":"RIO DE JANEIRO (NOVO RIO) - RJ","receita":13197.62,"tickets":64},{"Origem":"SAO PAULO (TIETÊ) - SP","receita":13001.33,"tickets":41},{"Origem":"GOIANIA - GO","receita":10602.77,"tickets":34},{"Origem":"NATAL - RN","receita":9268.81,"tickets":34}],"cidades_destino":[{"Destino":"FORTALEZA - CE","receita":46586.12,"tickets":234},{"Destino":"SALVADOR - BA","receita":28094.03,"tickets":75},{"Destino":"JUAZEIRO DO NORTE - CE","receita":23510.18,"tickets":133},{"Destino":"BARREIRAS - BA","receita":17185.33,"tickets":47},{"Destino":"RIO DE JANEIRO (NOVO RIO) - RJ","receita":16981.53,"tickets":78},{"Destino":"GOIANIA - GO","receita":14170.89,"tickets":38},{"Destino":"BRASILIA - DF","receita":11194.43,"tickets":34},{"Destino":"BELO HORIZONTE - MG","receita":10451.31,"tickets":41},{"Destino":"SAO PAULO (TIETÊ) - SP","receita":10062.87,"tickets":40},{"Destino":"LUIS EDUARDO MAGALHAES - BA","receita":7383.04,"tickets":20}],"rotas":[{"rota":"JUAZEIRO DO NORTE - CE → FORTALEZA - CE","receita":23119.65,"tickets":137,"viacao":"Guanabara"},{"rota":"FORTALEZA - CE → JUAZEIRO DO NORTE - CE","receita":22738.58,"tickets":129,"viacao":"Guanabara"},{"rota":"BARREIRAS - BA → SALVADOR - BA","receita":14802.84,"tickets":41,"viacao":"Rapido Federal"},{"rota":"SALVADOR - BA → BARREIRAS - BA","receita":14346.22,"tickets":37,"viacao":"Rapido Federal"},{"rota":"NATAL - RN → FORTALEZA - CE","receita":7350.67,"tickets":31,"viacao":"Guanabara"},{"rota":"BELO HORIZONTE - MG → CABO FRIO - RJ","receita":7120.23,"tickets":25,"viacao":"Util"},{"rota":"LUIS EDUARDO MAGALHAES - BA → SALVADOR - BA","receita":5585.37,"tickets":14,"viacao":"Rapido Federal"},{"rota":"BELEM - PA → GOIANIA - GO","receita":5521.34,"tickets":9,"viacao":"Real Expresso"},{"rota":"FORTALEZA - CE → SALVADOR - BA","receita":4731.72,"tickets":10,"viacao":"Guanabara"},{"rota":"SALVADOR - BA → LUIS EDUARDO MAGALHAES - BA","receita":4677.9,"tickets":12,"viacao":"Rapido Federal"},{"rota":"FORTALEZA - CE → NATAL - RN","receita":4047.49,"tickets":16,"viacao":"Guanabara"},{"rota":"FORTALEZA - CE → RECIFE - PE","receita":3896.4,"tickets":14,"viacao":"Guanabara"},{"rota":"BELO HORIZONTE - MG → RIO DE JANEIRO (NOVO RIO) - RJ","receita":3815.43,"tickets":15,"viacao":"Util"},{"rota":"CABO FRIO - RJ → BELO HORIZONTE - MG","receita":3628.26,"tickets":15,"viacao":"Util"},{"rota":"CURITIBA - PR → FOZ DO IGUACU - PR","receita":3330.29,"tickets":6,"viacao":"Auto Viacao Catarinense Ltda"}]},"12":{"regioes":[{"regiao_orig":"Nordeste","receita":130661.8,"tickets":372},{"regiao_orig":"Sudeste","receita":68198.32,"tickets":255},{"regiao_orig":"Centro-Oeste","receita":52237.76,"tickets":106},{"regiao_orig":"Sul","receita":12192.55,"tickets":43},{"regiao_orig":"Norte","receita":9563.88,"tickets":23}],"cidades_origem":[{"Origem":"GOIANIA - GO","receita":32240.31,"tickets":53},{"Origem":"RIO DE JANEIRO (NOVO RIO) - RJ","receita":19965.13,"tickets":77},{"Origem":"SALVADOR - BA","receita":19660.81,"tickets":43},{"Origem":"BARREIRAS - BA","receita":15624.17,"tickets":38},{"Origem":"TERESINA - PI","receita":13727.67,"tickets":43},{"Origem":"FORTALEZA - CE","receita":13253.45,"tickets":53},{"Origem":"BELO HORIZONTE - MG","receita":12573.88,"tickets":41},{"Origem":"SAO PAULO (TIETÊ) - SP","receita":12019.81,"tickets":37},{"Origem":"BRASILIA - DF","receita":11855.03,"tickets":31},{"Origem":"FEIRA DE SANTANA - BA","receita":11090.8,"tickets":28}],"cidades_destino":[{"Destino":"GOIANIA - GO","receita":41537.79,"tickets":67},{"Destino":"FORTALEZA - CE","receita":30731.23,"tickets":87},{"Destino":"SALVADOR - BA","receita":21490.42,"tickets":53},{"Destino":"BRASILIA - DF","receita":19299.69,"tickets":48},{"Destino":"BARREIRAS - BA","receita":17464.37,"tickets":44},{"Destino":"RIO DE JANEIRO (NOVO RIO) - RJ","receita":13975.67,"tickets":69},{"Destino":"TERESINA - PI","receita":10964.74,"tickets":30},{"Destino":"BELEM - PA","receita":10726.52,"tickets":14},{"Destino":"SAO PAULO (TIETÊ) - SP","receita":10336.85,"tickets":37},{"Destino":"BELO HORIZONTE - MG","receita":10231.58,"tickets":37}],"rotas":[{"rota":"BARREIRAS - BA → SALVADOR - BA","receita":11563.64,"tickets":27,"viacao":"Rapido Federal"},{"rota":"PINHEIRO - MA → GOIANIA - GO","receita":9178.94,"tickets":8,"viacao":"Real Expresso"},{"rota":"GOIANIA - GO → BELEM - PA","receita":8210.54,"tickets":8,"viacao":"Real Expresso"},{"rota":"SALVADOR - BA → BARREIRAS - BA","receita":6782.14,"tickets":18,"viacao":"Rapido Federal"},{"rota":"PICOS - PI → GOIANIA - GO","receita":6723.26,"tickets":8,"viacao":"Guanabara"},{"rota":"GOIANIA - GO → FORTALEZA - CE","receita":6531.05,"tickets":7,"viacao":"Guanabara"},{"rota":"FEIRA DE SANTANA - BA → FORTALEZA - CE","receita":5564.42,"tickets":12,"viacao":"Guanabara"},{"rota":"LUIS EDUARDO MAGALHAES - BA → SALVADOR - BA","receita":5272.6,"tickets":13,"viacao":"Rapido Federal"},{"rota":"BELO HORIZONTE - MG → CABO FRIO - RJ","receita":5224.76,"tickets":19,"viacao":"Util"},{"rota":"SAO PAULO (TIETÊ) - SP → RIO DE JANEIRO (NOVO RIO) - RJ","receita":5148.77,"tickets":23,"viacao":"Expresso Do Sul S A"},{"rota":"SALVADOR - BA → GOIANIA - GO","receita":4828.17,"tickets":5,"viacao":"Rapido Federal"},{"rota":"SALVADOR - BA → FORTALEZA - CE","receita":4582.65,"tickets":9,"viacao":"Guanabara"},{"rota":"CAMPO GRANDE - MS → BRASILIA - DF","receita":4378.75,"tickets":7,"viacao":"Viação Total"},{"rota":"RIO DE JANEIRO (NOVO RIO) - RJ → GOIANIA - GO","receita":4301.97,"tickets":7,"viacao":"Real Expresso"},{"rota":"CABO FRIO - RJ → BELO HORIZONTE - MG","receita":4294.99,"tickets":18,"viacao":"Util"}]}},"data_2026":{"1":{"regioes":[{"regiao_orig":"Nordeste","receita":92672.95,"tickets":212},{"regiao_orig":"Sudeste","receita":46332.74,"tickets":192},{"regiao_orig":"Centro-Oeste","receita":31310.68,"tickets":97},{"regiao_orig":"Sul","receita":11920.64,"tickets":39},{"regiao_orig":"Norte","receita":2628.33,"tickets":6}],"cidades_origem":[{"Origem":"TERESINA - PI","receita":20858.82,"tickets":26},{"Origem":"BRASILIA - DF","receita":14731.34,"tickets":43},{"Origem":"GOIANIA - GO","receita":14043.07,"tickets":45},{"Origem":"FLORIANO - PI","receita":11231.16,"tickets":16},{"Origem":"SAO PAULO (TIETÊ) - SP","receita":10150.42,"tickets":32},{"Origem":"BELO HORIZONTE - MG","receita":8745.24,"tickets":40},{"Origem":"FORTALEZA - CE","receita":7576.83,"tickets":34},{"Origem":"SALVADOR - BA","receita":7481.99,"tickets":22},{"Origem":"CABO FRIO - RJ","receita":7060.69,"tickets":25},{"Origem":"RIO DE JANEIRO (NOVO RIO) - RJ","receita":7009.82,"tickets":35}],"cidades_destino":[{"Destino":"BRASILIA - DF","receita":23534.82,"tickets":47},{"Destino":"SAO PAULO (TIETÊ) - SP","receita":19832.09,"tickets":49},{"Destino":"GOIANIA - GO","receita":19765.76,"tickets":41},{"Destino":"CURITIBA - PR","receita":15533.41,"tickets":32},{"Destino":"BELO HORIZONTE - MG","receita":12852.81,"tickets":43},{"Destino":"CAMPINAS - SP","receita":10474.87,"tickets":25},{"Destino":"SALVADOR - BA","receita":7899.17,"tickets":21},{"Destino":"RIO DE JANEIRO (NOVO RIO) - RJ","receita":6722.08,"tickets":28},{"Destino":"CABO FRIO - RJ","receita":6436.2,"tickets":26},{"Destino":"BARREIRAS - BA","receita":6396.26,"tickets":18}],"rotas":[{"rota":"TERESINA - PI → BRASILIA - DF","receita":9280.38,"tickets":12,"viacao":"Guanabara"},{"rota":"TERESINA - PI → SAO PAULO (TIETÊ) - SP","receita":8216.26,"tickets":8,"viacao":"Guanabara"},{"rota":"CABO FRIO - RJ → BELO HORIZONTE - MG","receita":7060.69,"tickets":25,"viacao":"Util"},{"rota":"BRASILIA - DF → CURITIBA - PR","receita":6762.04,"tickets":10,"viacao":"Real Expresso"},{"rota":"BELO HORIZONTE - MG → CABO FRIO - RJ","receita":6436.2,"tickets":26,"viacao":"Util"},{"rota":"SALVADOR - BA → BARREIRAS - BA","receita":5020.15,"tickets":14,"viacao":"Rapido Federal"},{"rota":"BARREIRAS - BA → SALVADOR - BA","receita":4758.53,"tickets":13,"viacao":"Rapido Federal"},{"rota":"PINHEIRO - MA → GOIANIA - GO","receita":4041.97,"tickets":4,"viacao":"Real Expresso"},{"rota":"FLORIANO - PI → CAMPINAS - SP","receita":3971.65,"tickets":3,"viacao":"Guanabara"},{"rota":"GOIANIA - GO → CURITIBA - PR","receita":3948.64,"tickets":8,"viacao":"Real Expresso"},{"rota":"FOZ DO IGUACU - PR → CURITIBA - PR","receita":3321.55,"tickets":7,"viacao":"Auto Viacao Catarinense Ltda"},{"rota":"RECIFE - PE → SALVADOR - BA","receita":3140.64,"tickets":8,"viacao":"Guanabara"},{"rota":"FLORIANO - PI → SAO PAULO (TIETÊ) - SP","receita":2820.52,"tickets":4,"viacao":"Guanabara"},{"rota":"GOIANIA - GO → TRES LAGOAS - MS","receita":2737.33,"tickets":8,"viacao":"Viação Total"},{"rota":"FORTALEZA - CE → TERESINA - PI","receita":2472.18,"tickets":10,"viacao":"Guanabara"}]},"2":{"regioes":[{"regiao_orig":"Nordeste","receita":54439.72,"tickets":171},{"regiao_orig":"Sudeste","receita":37205.23,"tickets":157},{"regiao_orig":"Centro-Oeste","receita":16822.59,"tickets":54},{"regiao_orig":"Sul","receita":7853.97,"tickets":20},{"regiao_orig":"Norte","receita":1638.43,"tickets":3}],"cidades_origem":[{"Origem":"SALVADOR - BA","receita":18050.56,"tickets":43},{"Origem":"FORTALEZA - CE","receita":10194.03,"tickets":37},{"Origem":"BELO HORIZONTE - MG","receita":8106.39,"tickets":35},{"Origem":"BARREIRAS - BA","receita":7105.02,"tickets":18},{"Origem":"BRASILIA - DF","receita":6902.77,"tickets":24},{"Origem":"CABO FRIO - RJ","receita":6159.56,"tickets":31},{"Origem":"RIO DE JANEIRO (NOVO RIO) - RJ","receita":6062.77,"tickets":29},{"Origem":"SAO PAULO (TIETÊ) - SP","receita":5704.87,"tickets":18},{"Origem":"GOIANIA - GO","receita":5210.45,"tickets":18},{"Origem":"CURITIBA - PR","receita":4819.86,"tickets":11}],"cidades_destino":[{"Destino":"SALVADOR - BA","receita":11691.93,"tickets":29},{"Destino":"BARREIRAS - BA","receita":11074.19,"tickets":29},{"Destino":"GOIANIA - GO","receita":10660.81,"tickets":30},{"Destino":"BELO HORIZONTE - MG","receita":10414.22,"tickets":44},{"Destino":"FORTALEZA - CE","receita":8515.16,"tickets":31},{"Destino":"RIO DE JANEIRO (NOVO RIO) - RJ","receita":5490.51,"tickets":21},{"Destino":"BRASILIA - DF","receita":4927.88,"tickets":18},{"Destino":"CABO FRIO - RJ","receita":4636.67,"tickets":24},{"Destino":"JUAZEIRO DO NORTE - CE","receita":3211.32,"tickets":11},{"Destino":"MEDIANEIRA - PR","receita":2791.92,"tickets":5}],"rotas":[{"rota":"SALVADOR - BA → BARREIRAS - BA","receita":10599.63,"tickets":27,"viacao":"Rapido Federal"},{"rota":"BARREIRAS - BA → SALVADOR - BA","receita":7105.02,"tickets":18,"viacao":"Rapido Federal"},{"rota":"CABO FRIO - RJ → BELO HORIZONTE - MG","receita":6159.56,"tickets":31,"viacao":"Util"},{"rota":"BELO HORIZONTE - MG → CABO FRIO - RJ","receita":4636.67,"tickets":24,"viacao":"Util"},{"rota":"SALVADOR - BA → LUIS EDUARDO MAGALHAES - BA","receita":2386.08,"tickets":6,"viacao":"Rapido Federal"},{"rota":"CURITIBA - PR → MEDIANEIRA - PR","receita":2382.44,"tickets":4,"viacao":"Auto Viacao Catarinense Ltda"},{"rota":"LUIS EDUARDO MAGALHAES - BA → SALVADOR - BA","receita":2377.5,"tickets":6,"viacao":"Rapido Federal"},{"rota":"PLANALTINA - DF → SALGUEIRO - PE","receita":2375.92,"tickets":4,"viacao":"Guanabara"},{"rota":"SALVADOR - BA → GOIANIA - GO","receita":2218.5,"tickets":3,"viacao":"Rapido Federal"},{"rota":"MEDIANEIRA - PR → CURITIBA - PR","receita":2061.74,"tickets":4,"viacao":"Auto Viacao Catarinense Ltda"},{"rota":"RIO DE JANEIRO (NOVO RIO) - RJ → SANTOS - SP","receita":2042.05,"tickets":7,"viacao":"Util"},{"rota":"PINHEIRO - MA → GOIANIA - GO","receita":1830.6,"tickets":3,"viacao":"Real Expresso"},{"rota":"FORTALEZA - CE → JUAZEIRO DO NORTE - CE","receita":1827.96,"tickets":9,"viacao":"Guanabara"},{"rota":"FORTALEZA - CE → SALVADOR - BA","receita":1814.55,"tickets":4,"viacao":"Guanabara"},{"rota":"FORTALEZA - CE → BELEM - PA","receita":1719.21,"tickets":3,"viacao":"Guanabara"}]},"3":{"regioes":[{"regiao_orig":"Nordeste","receita":71288.97,"tickets":261},{"regiao_orig":"Sudeste","receita":36610.43,"tickets":171},{"regiao_orig":"Centro-Oeste","receita":23178.35,"tickets":69},{"regiao_orig":"Sul","receita":1801.45,"tickets":8},{"regiao_orig":"Norte","receita":539.16,"tickets":3}],"cidades_origem":[{"Origem":"SALVADOR - BA","receita":17049.01,"tickets":44},{"Origem":"FORTALEZA - CE","receita":15595.29,"tickets":58},{"Origem":"GOIANIA - GO","receita":12925.94,"tickets":30},{"Origem":"BARREIRAS - BA","receita":11444.38,"tickets":30},{"Origem":"RIO DE JANEIRO (NOVO RIO) - RJ","receita":9064.02,"tickets":46},{"Origem":"BELO HORIZONTE - MG","receita":7914.67,"tickets":28},{"Origem":"BRASILIA - DF","receita":7773.86,"tickets":28},{"Origem":"CABO FRIO - RJ","receita":6135.39,"tickets":30},{"Origem":"FEIRA DE SANTANA - BA","receita":4924.63,"tickets":12},{"Origem":"NATAL - RN","receita":2838.03,"tickets":13}],"cidades_destino":[{"Destino":"FORTALEZA - CE","receita":17267.2,"tickets":71},{"Destino":"BARREIRAS - BA","receita":14015.07,"tickets":37},{"Destino":"SALVADOR - BA","receita":13508.47,"tickets":35},{"Destino":"BELO HORIZONTE - MG","receita":8967.62,"tickets":43},{"Destino":"RIO DE JANEIRO (NOVO RIO) - RJ","receita":7673.35,"tickets":34},{"Destino":"GOIANIA - GO","receita":6916.22,"tickets":22},{"Destino":"FEIRA DE SANTANA - BA","receita":6228.58,"tickets":17},{"Destino":"BRASILIA - DF","receita":5850.5,"tickets":23},{"Destino":"JUAZEIRO DO NORTE - CE","receita":5267.61,"tickets":15},{"Destino":"TERESINA - PI","receita":3550.49,"tickets":16}],"rotas":[{"rota":"SALVADOR - BA → BARREIRAS - BA","receita":12822.15,"tickets":33,"viacao":"Rapido Federal"},{"rota":"BARREIRAS - BA → SALVADOR - BA","receita":11207.36,"tickets":29,"viacao":"Rapido Federal"},{"rota":"CABO FRIO - RJ → BELO HORIZONTE - MG","receita":6135.39,"tickets":30,"viacao":"Util"},{"rota":"FORTALEZA - CE → FEIRA DE SANTANA - BA","receita":5413.26,"tickets":12,"viacao":"Guanabara"},{"rota":"FEIRA DE SANTANA - BA → FORTALEZA - CE","receita":4718.65,"tickets":11,"viacao":"Guanabara"},{"rota":"BELO HORIZONTE - MG → CABO FRIO - RJ","receita":2992.36,"tickets":14,"viacao":"Util"},{"rota":"NATAL - RN → FORTALEZA - CE","receita":2838.03,"tickets":13,"viacao":"Guanabara"},{"rota":"GOIANIA - GO → JUAZEIRO DO NORTE - CE","receita":2704.36,"tickets":4,"viacao":"Guanabara"},{"rota":"RIO DE JANEIRO (NOVO RIO) - RJ → SANTOS - SP","receita":2261.58,"tickets":7,"viacao":"Util"},{"rota":"BRASILIA - DF → RIO DE JANEIRO (NOVO RIO) - RJ","receita":2016.21,"tickets":4,"viacao":"Util"},{"rota":"JUAZEIRO DO NORTE - CE → FORTALEZA - CE","receita":1762.51,"tickets":9,"viacao":"Guanabara"},{"rota":"GOIANIA - GO → BURITI DOS LOPES - PI","receita":1620.0,"tickets":3,"viacao":"Guanabara"},{"rota":"FORTALEZA - CE → JUAZEIRO DO NORTE - CE","receita":1611.09,"tickets":8,"viacao":"Guanabara"},{"rota":"RIO DE JANEIRO (NOVO RIO) - RJ → BELO HORIZONTE - MG","receita":1441.77,"tickets":7,"viacao":"Util"},{"rota":"FORTALEZA - CE → SALVADOR - BA","receita":1426.45,"tickets":3,"viacao":"Guanabara"}]},"4":{"regioes":[{"regiao_orig":"Nordeste","receita":88154.42,"tickets":282},{"regiao_orig":"Sudeste","receita":34974.74,"tickets":149},{"regiao_orig":"Centro-Oeste","receita":22731.53,"tickets":72},{"regiao_orig":"Sul","receita":2629.02,"tickets":6},{"regiao_orig":"Norte","receita":1990.8,"tickets":5}],"cidades_origem":[{"Origem":"SALVADOR - BA","receita":16381.14,"tickets":42},{"Origem":"BARREIRAS - BA","receita":14349.82,"tickets":39},{"Origem":"PINHEIRO - MA","receita":12944.96,"tickets":21},{"Origem":"BELO HORIZONTE - MG","receita":11387.63,"tickets":50},{"Origem":"FORTALEZA - CE","receita":9688.59,"tickets":51},{"Origem":"GOIANIA - GO","receita":8472.16,"tickets":25},{"Origem":"PICOS - PI","receita":7931.91,"tickets":16},{"Origem":"RIO DE JANEIRO (NOVO RIO) - RJ","receita":6291.25,"tickets":29},{"Origem":"SAO PAULO (TIETÊ) - SP","receita":5442.25,"tickets":18},{"Origem":"BRASILIA - DF","receita":5212.42,"tickets":15}],"cidades_destino":[{"Destino":"GOIANIA - GO","receita":30593.13,"tickets":69},{"Destino":"SALVADOR - BA","receita":15809.07,"tickets":42},{"Destino":"FORTALEZA - CE","receita":14352.48,"tickets":56},{"Destino":"BARREIRAS - BA","receita":10679.14,"tickets":31},{"Destino":"BELO HORIZONTE - MG","receita":10218.07,"tickets":39},{"Destino":"BRASILIA - DF","receita":9614.15,"tickets":31},{"Destino":"CABO FRIO - RJ","receita":6489.29,"tickets":28},{"Destino":"RIO DE JANEIRO (NOVO RIO) - RJ","receita":5201.61,"tickets":27},{"Destino":"RECIFE - PE","receita":4335.36,"tickets":23},{"Destino":"JUAZEIRO DO NORTE - CE","receita":3725.01,"tickets":16}],"rotas":[{"rota":"PINHEIRO - MA → GOIANIA - GO","receita":12857.84,"tickets":20,"viacao":"Real Expresso"},{"rota":"BARREIRAS - BA → SALVADOR - BA","receita":12361.68,"tickets":31,"viacao":"Rapido Federal"},{"rota":"SALVADOR - BA → BARREIRAS - BA","receita":9316.55,"tickets":25,"viacao":"Rapido Federal"},{"rota":"PICOS - PI → GOIANIA - GO","receita":7509.15,"tickets":15,"viacao":"Guanabara"},{"rota":"BELO HORIZONTE - MG → CABO FRIO - RJ","receita":6489.29,"tickets":28,"viacao":"Util"},{"rota":"SALVADOR - BA → FORTALEZA - CE","receita":3845.03,"tickets":7,"viacao":"Guanabara"},{"rota":"CABO FRIO - RJ → BELO HORIZONTE - MG","receita":3720.66,"tickets":15,"viacao":"Util"},{"rota":"SAO PAULO (TIETÊ) - SP → GOIANIA - GO","receita":2951.39,"tickets":9,"viacao":"Real Expresso"},{"rota":"TRES LAGOAS - MS → BRASILIA - DF","receita":2743.2,"tickets":9,"viacao":"Viação Total"},{"rota":"FORTALEZA - CE → JUAZEIRO DO NORTE - CE","receita":2493.37,"tickets":13,"viacao":"Guanabara"},{"rota":"SANTA INES - MA → SERRA TALHADA - PE","receita":2328.66,"tickets":6,"viacao":"Guanabara"},{"rota":"CALDAS NOVAS - GO → BELO HORIZONTE - MG","receita":2311.17,"tickets":6,"viacao":"Real Expresso"},{"rota":"RIO DE JANEIRO (NOVO RIO) - RJ → BELO HORIZONTE - MG","receita":2303.77,"tickets":12,"viacao":"Util"},{"rota":"JUAZEIRO DO NORTE - CE → FORTALEZA - CE","receita":2133.55,"tickets":12,"viacao":"Guanabara"},{"rota":"BELO HORIZONTE - MG → CALDAS NOVAS - GO","receita":2102.61,"tickets":6,"viacao":"Real Expresso"}]},"5":{"regioes":[{"regiao_orig":"Nordeste","receita":35620.42,"tickets":147},{"regiao_orig":"Sudeste","receita":22601.24,"tickets":102},{"regiao_orig":"Centro-Oeste","receita":20113.51,"tickets":63},{"regiao_orig":"Norte","receita":4127.49,"tickets":7},{"regiao_orig":"Sul","receita":1248.34,"tickets":2}],"cidades_origem":[{"Origem":"BRASILIA - DF","receita":9126.07,"tickets":26},{"Origem":"GOIANIA - GO","receita":8697.65,"tickets":28},{"Origem":"FORTALEZA - CE","receita":7097.56,"tickets":35},{"Origem":"BELO HORIZONTE - MG","receita":7060.13,"tickets":29},{"Origem":"RIO DE JANEIRO (NOVO RIO) - RJ","receita":4297.36,"tickets":21},{"Origem":"JUAZEIRO DO NORTE - CE","receita":3896.33,"tickets":10},{"Origem":"FEIRA DE SANTANA - BA","receita":3844.3,"tickets":9},{"Origem":"BELEM - PA","receita":3814.43,"tickets":6},{"Origem":"CABO FRIO - RJ","receita":3157.91,"tickets":18},{"Origem":"SALVADOR - BA","receita":2562.89,"tickets":8}],"cidades_destino":[{"Destino":"BRASILIA - DF","receita":12220.6,"tickets":36},{"Destino":"GOIANIA - GO","receita":11199.96,"tickets":26},{"Destino":"BELO HORIZONTE - MG","receita":6074.95,"tickets":32},{"Destino":"RIO DE JANEIRO (NOVO RIO) - RJ","receita":5187.2,"tickets":17},{"Destino":"CABO FRIO - RJ","receita":4533.13,"tickets":23},{"Destino":"FORTALEZA - CE","receita":4323.01,"tickets":26},{"Destino":"SAO PAULO (TIETÊ) - SP","receita":4266.25,"tickets":16},{"Destino":"RECIFE - PE","receita":3857.71,"tickets":25},{"Destino":"ALTOS - PI","receita":2705.56,"tickets":13},{"Destino":"CAMPO MAIOR - PI","receita":2613.5,"tickets":5}],"rotas":[{"rota":"BELO HORIZONTE - MG → CABO FRIO - RJ","receita":4204.57,"tickets":21,"viacao":"Util"},{"rota":"BELEM - PA → GOIANIA - GO","receita":3571.85,"tickets":5,"viacao":"Real Expresso"},{"rota":"JUAZEIRO DO NORTE - CE → BRASILIA - DF","receita":3189.98,"tickets":6,"viacao":"Guanabara"},{"rota":"CABO FRIO - RJ → BELO HORIZONTE - MG","receita":3157.91,"tickets":18,"viacao":"Util"},{"rota":"FORTALEZA - CE → ALTOS - PI","receita":2705.56,"tickets":13,"viacao":"Guanabara"},{"rota":"GOIANIA - GO → CAMPO MAIOR - PI","receita":2613.5,"tickets":5,"viacao":"Guanabara"},{"rota":"FEIRA DE SANTANA - BA → BRASILIA - DF","receita":1972.41,"tickets":5,"viacao":"Rapido Federal"},{"rota":"SERRA TALHADA - PE → SANTA INES - MA","receita":1946.15,"tickets":5,"viacao":"Guanabara"},{"rota":"BRASILIA - DF → RIO DE JANEIRO (NOVO RIO) - RJ","receita":1912.51,"tickets":4,"viacao":"Util"},{"rota":"RIO DE JANEIRO (NOVO RIO) - RJ → BELO HORIZONTE - MG","receita":1740.85,"tickets":10,"viacao":"Util"},{"rota":"ASSU - RN → RECIFE - PE","receita":1530.22,"tickets":10,"viacao":"Guanabara"},{"rota":"SOBRAL - CE → RIO DE JANEIRO (NOVO RIO) - RJ","receita":1424.24,"tickets":2,"viacao":"Guanabara"},{"rota":"RIO DE JANEIRO (NOVO RIO) - RJ → BRASILIA - DF","receita":1404.66,"tickets":3,"viacao":"Util"},{"rota":"GOIANIA - GO → SALVADOR - BA","receita":1352.77,"tickets":2,"viacao":"Rapido Federal"},{"rota":"BARREIRAS - BA → SAO PAULO (TIETÊ) - SP","receita":1352.76,"tickets":3,"viacao":"Rapido Federal"}]},"6":{"regioes":[{"regiao_orig":"Nordeste","receita":55558.29,"tickets":213},{"regiao_orig":"Centro-Oeste","receita":33296.6,"tickets":97},{"regiao_orig":"Sudeste","receita":20737.96,"tickets":87},{"regiao_orig":"Sul","receita":3861.76,"tickets":7},{"regiao_orig":"Norte","receita":1869.34,"tickets":7}],"cidades_origem":[{"Origem":"GOIANIA - GO","receita":16476.75,"tickets":40},{"Origem":"FORTALEZA - CE","receita":10908.47,"tickets":39},{"Origem":"BRASILIA - DF","receita":9657.03,"tickets":29},{"Origem":"RIO DE JANEIRO (NOVO RIO) - RJ","receita":8371.05,"tickets":25},{"Origem":"SALVADOR - BA","receita":7331.25,"tickets":17},{"Origem":"TERESINA - PI","receita":5760.15,"tickets":21},{"Origem":"BELO HORIZONTE - MG","receita":3746.54,"tickets":18},{"Origem":"TRES LAGOAS - MS","receita":3746.4,"tickets":13},{"Origem":"RECIFE - PE","receita":2917.21,"tickets":11},{"Origem":"CABO FRIO - RJ","receita":2325.33,"tickets":11}],"cidades_destino":[{"Destino":"GOIANIA - GO","receita":17760.94,"tickets":45},{"Destino":"BRASILIA - DF","receita":17564.57,"tickets":47},{"Destino":"FORTALEZA - CE","receita":7788.75,"tickets":37},{"Destino":"TERESINA - PI","receita":5249.99,"tickets":17},{"Destino":"RIO DE JANEIRO (NOVO RIO) - RJ","receita":5125.17,"tickets":21},{"Destino":"RECIFE - PE","receita":4549.0,"tickets":24},{"Destino":"BELO HORIZONTE - MG","receita":3848.82,"tickets":17},{"Destino":"PINHEIRO - MA","receita":3689.76,"tickets":6},{"Destino":"PETROLINA - PE","receita":2660.97,"tickets":6},{"Destino":"SAO PAULO (TIETÊ) - SP","receita":2527.34,"tickets":11}],"rotas":[{"rota":"RIO DE JANEIRO (NOVO RIO) - RJ → BRASILIA - DF","receita":5201.19,"tickets":12,"viacao":"Util"},{"rota":"GOIANIA - GO → PINHEIRO - MA","receita":3689.76,"tickets":6,"viacao":"Real Expresso"},{"rota":"TRES LAGOAS - MS → GOIANIA - GO","receita":3441.6,"tickets":12,"viacao":"Viação Total"},{"rota":"SALVADOR - BA → GOIANIA - GO","receita":3335.61,"tickets":5,"viacao":"Rapido Federal"},{"rota":"FORTALEZA - CE → BRASILIA - DF","receita":3296.6,"tickets":5,"viacao":"Guanabara"},{"rota":"CABO FRIO - RJ → BELO HORIZONTE - MG","receita":2325.33,"tickets":11,"viacao":"Util"},{"rota":"FLORIANÓPOLIS - SC → BRASILIA - DF","receita":2281.65,"tickets":3,"viacao":"Real Expresso"},{"rota":"BELO HORIZONTE - MG → CABO FRIO - RJ","receita":2084.0,"tickets":12,"viacao":"Util"},{"rota":"CAPITAO DE CAMPOS - PI → BRASILIA - DF","receita":2034.64,"tickets":4,"viacao":"Guanabara"},{"rota":"TERESINA - PI → FORTALEZA - CE","receita":1989.34,"tickets":6,"viacao":"Guanabara"},{"rota":"PINHEIRO - MA → GOIANIA - GO","receita":1858.68,"tickets":3,"viacao":"Real Expresso"},{"rota":"ASSU - RN → RECIFE - PE","receita":1820.68,"tickets":10,"viacao":"Guanabara"},{"rota":"BRASILIA - DF → TERESINA - PI","receita":1802.46,"tickets":4,"viacao":"Guanabara"},{"rota":"FORTALEZA - CE → TERESINA - PI","receita":1766.75,"tickets":5,"viacao":"Guanabara"},{"rota":"GOIANIA - GO → PETROLINA - PE","receita":1690.41,"tickets":3,"viacao":"Guanabara"}]}}};
+
+
+// ===== ACUMULADO DATA =====
+const ACUM = {"rec26":775750.1,"tick26":2709,"tm26":290.06,"cancel26":20.7,"cancelamentos26":708,"rec25":382418.28,"tick25":1558,"tm25":245.36,"cancel25":13.3,"monthly26":[181093.22,118498.03,131527.85,149629.67,82684.01,112317.32],"monthly25":[41149.17,51874.79,38734.65,52848.49,98407.25,99403.93],"classes":[{"c":"SEMI LEITO","r":358383.87},{"c":"LEITO","r":151640.71},{"c":"EXECUTIVO","r":124764.69},{"c":"CONVENCIONAL","r":69589.31},{"c":"CAMA","r":44317.02},{"c":"LEITO INDIVIDUAL","r":19650.13},{"c":"SEMI LEITO +CONFORTO","r":12642.82},{"c":"LEITO PREMIUM","r":4468.88},{"c":"AC","r":164.11},{"c":"A","r":137.56}],"regioes":[{"r":"Nordeste","v":397734.77},{"r":"Sudeste","v":198462.34},{"r":"Centro-Oeste","v":147453.26},{"r":"Sul","v":29315.18},{"r":"Norte","v":12793.55}],"pdvs":[{"n":"BRT OPERADORA","r":214754.85,"t":657,"tm":332.0,"cancel":16.2,"yoy":225.4,"share":27.7},{"n":"CONFIANÇA","r":151664.34,"t":519,"tm":293.0,"cancel":17.9,"yoy":136.8,"share":19.6},{"n":"ANCORADOURO TURISMO","r":123461.75,"t":402,"tm":316.0,"cancel":17.3,"yoy":-23.6,"share":15.9},{"n":"SAKURA CONSOLIDADORA","r":64492.3,"t":242,"tm":266.0,"cancel":16.0,"yoy":292.4,"share":8.3},{"n":"SKYTEAM","r":58865.41,"t":234,"tm":256.0,"cancel":15.5,"yoy":null,"share":7.6},{"n":"CONEXAO PRAIA","r":47257.07,"t":217,"tm":224.0,"cancel":48.9,"yoy":182.3,"share":6.1},{"n":"GOPASS PASSAGENS","r":44829.93,"t":144,"tm":311.0,"cancel":31.4,"yoy":null,"share":5.8},{"n":"AEROTUR SERVIÇOS DE VIAGENS","r":24702.0,"t":135,"tm":183.0,"cancel":4.3,"yoy":null,"share":3.2},{"n":"ALFA TRAVEL","r":17837.55,"t":42,"tm":425.0,"cancel":14.3,"yoy":null,"share":2.3},{"n":"TAILOR TRAVEL CONSOLIDADORA","r":11782.42,"t":50,"tm":236.0,"cancel":5.7,"yoy":17.2,"share":1.5},{"n":"TYLLER","r":5981.48,"t":27,"tm":222.0,"cancel":12.9,"yoy":-45.3,"share":0.8},{"n":"FRT CONSOLIDADORA","r":3716.66,"t":14,"tm":265.0,"cancel":0.0,"yoy":2565.0,"share":0.5},{"n":"FILHO TURISMO","r":2654.99,"t":9,"tm":295.0,"cancel":10.0,"yoy":null,"share":0.3},{"n":"INOVVE TURISMO","r":1291.65,"t":2,"tm":646.0,"cancel":0.0,"yoy":-94.2,"share":0.2},{"n":"AERTICKET","r":1108.0,"t":4,"tm":277.0,"cancel":0.0,"yoy":-32.5,"share":0.1},{"n":"PODE VOAR","r":887.65,"t":6,"tm":148.0,"cancel":0.0,"yoy":null,"share":0.1},{"n":"BUTTERFLY TOUR","r":381.67,"t":4,"tm":95.0,"cancel":0.0,"yoy":null,"share":0.0},{"n":"ECOS TURISMO","r":80.38,"t":1,"tm":80.0,"cancel":0.0,"yoy":null,"share":0.0}]};
+
+const REG_COLORS = {
+  'Nordeste':'#f97316','Sudeste':'#3b82f6','Centro-Oeste':'#a855f7',
+  'Sul':'#22c55e','Norte':'#06b6d4','Outros':'#6b7280'
+};
+let activeGeoTab = 'origem';
+
+// ===================== GEO CHARTS =====================
+function renderGeoCharts() {
+  const gd = GEO[`data_2026`][String(selectedMonth)];
+  if (!gd) return;
+
+  // REGION chart
+  const regs = gd.regioes;
+  const regLabels = regs.map(r => r.regiao_orig);
+  const regVals = regs.map(r => Math.round(r.receita));
+  const regColors = regLabels.map(l => REG_COLORS[l] || '#6b7280');
+  const regTotal = regVals.reduce((a,b)=>a+b,0);
+
+  const regWrap = document.getElementById('regChartWrap');
+  regWrap.style.height = Math.max(180, regs.length * 44 + 40) + 'px';
+
+  if (charts.regioes) charts.regioes.destroy();
+  charts.regioes = new Chart(document.getElementById('chartRegioes'), {
+    type: 'bar',
+    data: { labels: regLabels, datasets: [{ data: regVals, backgroundColor: regColors, borderRadius: 6, borderSkipped: false }] },
+    options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: {
+          label: ctx => {
+            const pct = regTotal > 0 ? (ctx.raw/regTotal*100).toFixed(1) : 0;
+            return ` ${fBRL(ctx.raw)} (${pct}%)`;
+          }
+        }, backgroundColor:'#1a1a26', borderColor:'rgba(255,255,255,0.1)', borderWidth:1, titleColor:'#f0f0f8', bodyColor:'#9090b0', padding:10 }
+      },
+      scales: {
+        x: { grid:{color:'rgba(255,255,255,0.04)'}, ticks:{color:'#5a5a7a',font:{size:10},callback:v=>'R$ '+(v/1000).toFixed(0)+'k'} },
+        y: { grid:{display:false}, ticks:{color:'#9090b0',font:{size:11}} }
+      }
+    }
+  });
+
+  // Region insight
+  const top = regs[0];
+  const topPct = regTotal > 0 ? (top.receita/regTotal*100).toFixed(0) : 0;
+  const regInsEl = document.getElementById('regInsight');
+  regInsEl.className = 'chart-insight';
+  const yoyReg = GEO.data_2025[String(selectedMonth)]?.regioes?.find(r => r.regiao_orig === top.regiao_orig);
+  const regDelta = yoyReg ? fDelta(top.receita, yoyReg.receita) : null;
+  const sign = regDelta !== null ? (regDelta >= 0 ? '+' : '') : '';
+  regInsEl.textContent = `${top.regiao_orig} lidera com ${topPct}% da receita (${fBRL(top.receita)})${regDelta !== null ? `, ${sign}${regDelta.toFixed(1)}% vs ${MONTHS_FULL[selectedMonth]}/2025` : ''}. As rotas nordestinas seguem como principal eixo de receita da base B2B.`;
+
+  // Render active tab
+  renderGeoTab();
+}
+
+function renderGeoTab() {
+  const gd = GEO.data_2026[String(selectedMonth)];
+  if (!gd) return;
+
+  if (activeGeoTab === 'origem') {
+    const data = gd.cidades_origem.slice(0, 8);
+    const labels = data.map(d => d.Origem.replace(' (TIETÊ)','').replace(' (NOVO RIO)','').replace(' - ', '\n'));
+    const vals = data.map(d => Math.round(d.receita));
+    const h = Math.max(220, data.length * 38 + 40);
+    document.getElementById('origemChartWrap').style.height = h + 'px';
+    if (charts.origem) charts.origem.destroy();
+    charts.origem = new Chart(document.getElementById('chartOrigem'), {
+      type: 'bar',
+      data: { labels, datasets: [{ data: vals, backgroundColor: '#3b82f6', borderRadius:5, borderSkipped:false }] },
+      options: {
+        indexAxis:'y', responsive:true, maintainAspectRatio:false,
+        plugins:{ legend:{display:false}, tooltip:{callbacks:{label:ctx=>` ${fBRL(ctx.raw)} (${ctx.raw} tickets)`}, backgroundColor:'#1a1a26',borderColor:'rgba(255,255,255,0.1)',borderWidth:1,titleColor:'#f0f0f8',bodyColor:'#9090b0',padding:10} },
+        scales:{
+          x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#5a5a7a',font:{size:10},callback:v=>'R$ '+(v/1000).toFixed(0)+'k'}},
+          y:{grid:{display:false},ticks:{color:'#9090b0',font:{size:10}}}
+        }
+      }
+    });
+    const geoInsEl = document.getElementById('geoInsight');
+    geoInsEl.className = 'chart-insight';
+    geoInsEl.textContent = `${data[0].Origem.split(' - ')[0]} é a principal cidade de embarque em ${MONTHS_FULL[selectedMonth]}/2026 com ${fBRL(data[0].receita)}. Cidades do Nordeste dominam as origens, refletindo o perfil histórico da base.`;
+
+  } else if (activeGeoTab === 'destino') {
+    const data = gd.cidades_destino.slice(0, 8);
+    const labels = data.map(d => d.Destino.replace(' (TIETÊ)','').replace(' (NOVO RIO)','').replace(' - ', '\n'));
+    const vals = data.map(d => Math.round(d.receita));
+    const h = Math.max(220, data.length * 38 + 40);
+    document.getElementById('destinoChartWrap').style.height = h + 'px';
+    if (charts.destino) charts.destino.destroy();
+    charts.destino = new Chart(document.getElementById('chartDestino'), {
+      type: 'bar',
+      data: { labels, datasets: [{ data: vals, backgroundColor: '#22c55e', borderRadius:5, borderSkipped:false }] },
+      options: {
+        indexAxis:'y', responsive:true, maintainAspectRatio:false,
+        plugins:{ legend:{display:false}, tooltip:{callbacks:{label:ctx=>` ${fBRL(ctx.raw)}`}, backgroundColor:'#1a1a26',borderColor:'rgba(255,255,255,0.1)',borderWidth:1,titleColor:'#f0f0f8',bodyColor:'#9090b0',padding:10} },
+        scales:{
+          x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#5a5a7a',font:{size:10},callback:v=>'R$ '+(v/1000).toFixed(0)+'k'}},
+          y:{grid:{display:false},ticks:{color:'#9090b0',font:{size:10}}}
+        }
+      }
+    });
+    const geoInsEl = document.getElementById('geoInsight');
+    geoInsEl.className = 'chart-insight';
+    geoInsEl.textContent = `${data[0].Destino.split(' - ')[0]} lidera os destinos com ${fBRL(data[0].receita)} em ${MONTHS_FULL[selectedMonth]}/2026. Destinos como Brasília e Goiânia concentram fluxo inter-regional de alta receita por ticket.`;
+
+  } else {
+    const rotas = gd.rotas.slice(0, 12);
+    const tbody = document.getElementById('rotasTableBody');
+    tbody.innerHTML = rotas.map((r, i) => {
+      const parts = r.rota.split(' → ');
+      const orig = parts[0] ? parts[0].replace(/ - [A-Z]{2}$/, '') : r.rota;
+      const dest = parts[1] ? parts[1].replace(/ - [A-Z]{2}$/, '') : '';
+      const via = (r.viacao || '').replace('Auto Viacao Catarinense Ltda','Catarinense').replace('Auto Viacao 1001 Ltda','1001').replace('Auto Viacao ','').replace('Viacao ','').replace('Viação ','').replace(' Ltda','').replace(' S A','').trim();
+      return `<tr class="rota-row">
+        <td><span class="rota-origin">${orig}</span><span class="rota-arrow">→</span><span class="rota-dest">${dest}</span></td>
+        <td style="color:var(--text2);font-size:11px;white-space:nowrap">${via}</td>
+        <td class="val-green">${fBRL(r.receita)}</td>
+        <td style="color:var(--text2)">${r.tickets}</td>
+      </tr>`;
+    }).join('');
+    const top1 = rotas[0];
+    const geoInsEl = document.getElementById('geoInsight');
+    geoInsEl.className = 'chart-insight';
+    geoInsEl.textContent = `Rota mais rentável em ${MONTHS_FULL[selectedMonth]}/2026: ${top1.rota} com ${fBRL(top1.receita)} e ${top1.tickets} passagens. O eixo Fortaleza ↔ Juazeiro do Norte é estrutural no histórico da base.`;
+  }
+}
+
+function switchGeoTab(tab) {
+  activeGeoTab = tab;
+  ['origem','destino','rotas'].forEach(t => {
+    document.getElementById(`geo${t.charAt(0).toUpperCase()+t.slice(1)}`).classList.toggle('visible', t === tab);
+    document.getElementById(`tab${t.charAt(0).toUpperCase()+t.slice(1)}`).classList.toggle('active', t === tab);
+  });
+  renderGeoTab();
+}
+
+function renderAll() {
+  renderKpis();
+  renderEvolChart();
+  renderClassesChart();
+  renderPdvTable();
+  renderViacaoChart();
+  renderTicketMedioChart();
+  renderCancelChart();
+  renderGeoCharts();
+}
+
+// ===================== VIEW MODE =====================
+let currentView = 'mensal';
+
+function setViewMode(mode) {
+  currentView = mode;
+  ['mensal','acumulado','acoes'].forEach(v => {
+    document.getElementById(`view${v.charAt(0).toUpperCase()+v.slice(1)}`).classList.toggle('active', v === mode);
+    document.getElementById(`btn${v.charAt(0).toUpperCase()+v.slice(1)}`).classList.toggle('active', v === mode);
+  });
+  const ps = document.getElementById('periodSelector');
+  ps.style.display = mode === 'mensal' ? 'flex' : 'none';
+  const cb = document.getElementById('clearFilterBtn');
+  if (mode !== 'mensal') cb.classList.remove('visible');
+
+  if (mode === 'acumulado') renderAcumulado();
+  if (mode === 'acoes') renderActionPlans();
+}
+
+
+
+function renderAcumulado() {
+  const yoyRec = ((ACUM.rec26 - ACUM.rec25)/ACUM.rec25*100).toFixed(1);
+  const yoyTick = ((ACUM.tick26 - ACUM.tick25)/ACUM.tick25*100).toFixed(1);
+  const yoyTm = ((ACUM.tm26 - ACUM.tm25)/ACUM.tm25*100).toFixed(1);
+  const yoyCancel = ((ACUM.cancel26 - ACUM.cancel25)/ACUM.cancel25*100).toFixed(1);
+
+  document.getElementById('acumKpiGrid').innerHTML = `
+    <div class="kpi-card green"><div class="kpi-label">Receita Líquida Acum.</div>
+      <div class="kpi-value" style="color:#22c55e">${fBRL(ACUM.rec26)}</div>
+      <div class="kpi-meta">${deltaHtml(parseFloat(yoyRec),'YoY vs 2025')}</div>
+      <div class="kpi-period-label">Jan–22 Jun 2026 | 2025: ${fBRL(ACUM.rec25)}</div>
+    </div>
+    <div class="kpi-card blue"><div class="kpi-label">Tickets Emitidos Acum.</div>
+      <div class="kpi-value" style="color:#3b82f6">${ACUM.tick26.toLocaleString('pt-BR')}</div>
+      <div class="kpi-meta">${deltaHtml(parseFloat(yoyTick),'YoY vs 2025')}</div>
+      <div class="kpi-period-label">2025: ${ACUM.tick25.toLocaleString('pt-BR')} tickets</div>
+    </div>
+    <div class="kpi-card orange"><div class="kpi-label">Ticket Médio Acum.</div>
+      <div class="kpi-value" style="color:#f97316">${fBRLDecimal(ACUM.tm26)}</div>
+      <div class="kpi-meta">${deltaHtml(parseFloat(yoyTm),'YoY vs 2025')}</div>
+      <div class="kpi-period-label">2025: R$ ${ACUM.tm25.toFixed(2).replace('.',',')}</div>
+    </div>
+    <div class="kpi-card red"><div class="kpi-label">Taxa de Cancelamento</div>
+      <div class="kpi-value" style="color:#ef4444">${ACUM.cancel26.toFixed(1)}%</div>
+      <div class="kpi-meta"><span class="badge down"><span class="arrow">▲</span> ${Math.abs(yoyCancel)}% vs 2025</span></div>
+      <div class="kpi-period-label">${ACUM.cancelamentos26} cancelamentos | 2025: ${ACUM.cancel25.toFixed(1)}%</div>
+    </div>`;
+
+  // Evolução chart
+  if (charts.acumEvol) charts.acumEvol.destroy();
+  charts.acumEvol = new Chart(document.getElementById('chartAcumEvol'), {
+    type: 'bar',
+    data: {
+      labels: ['Jan','Fev','Mar','Abr','Mai','Jun'],
+      datasets: [
+        { label:'2026', data: ACUM.monthly26.map(Math.round), backgroundColor:'rgba(34,197,94,0.7)', borderRadius:6, borderSkipped:false },
+        { label:'2025', data: ACUM.monthly25.map(Math.round), backgroundColor:'rgba(59,130,246,0.35)', borderRadius:6, borderSkipped:false, borderColor:'rgba(59,130,246,0.6)', borderWidth:1 }
+      ]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:ctx=>` ${ctx.dataset.label}: ${fBRL(ctx.raw)}` }, backgroundColor:'#1a1a26', borderColor:'rgba(255,255,255,0.1)', borderWidth:1, titleColor:'#f0f0f8', bodyColor:'#9090b0', padding:10 } },
+      scales:{ x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#5a5a7a',font:{size:11}}}, y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#5a5a7a',font:{size:11},callback:v=>'R$ '+(v/1000).toFixed(0)+'k'}} }
+    }
+  });
+  document.getElementById('acumEvolInsight').textContent = 'Maio/2026 registrou queda de -14,6% em relação a maio/2025 — único mês com desempenho abaixo do ano anterior. Janeiro foi o pico do ano com R$ 184.865, 2,9× o valor de jan/2025. O acumulado total supera o mesmo período de 2025 em +114% YoY.';
+
+  // Classes donut
+  const clsTotal = ACUM.classes.reduce((a,b)=>a+b.r,0);
+  if (charts.acumClasses) charts.acumClasses.destroy();
+  charts.acumClasses = new Chart(document.getElementById('chartAcumClasses'), {
+    type:'doughnut',
+    data:{ labels:ACUM.classes.map(c=>c.c), datasets:[{ data:ACUM.classes.map(c=>Math.round(c.r)), backgroundColor:ACUM.classes.map(c=>CLASS_COLORS[c.c]||'#6b7280'), borderColor:'#12121a', borderWidth:3 }] },
+    options:{ responsive:true, maintainAspectRatio:false, cutout:'65%', plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:ctx=>`${fBRL(ctx.raw)} (${(ctx.raw/clsTotal*100).toFixed(1)}%)` }, backgroundColor:'#1a1a26', borderColor:'rgba(255,255,255,0.1)', borderWidth:1, titleColor:'#f0f0f8', bodyColor:'#9090b0', padding:10 } } }
+  });
+  document.getElementById('acumClassesLegend').innerHTML = ACUM.classes.slice(0,6).map(c=>{
+    const pct = (c.r/clsTotal*100).toFixed(0);
+    return `<span style="display:flex;align-items:center;gap:4px;color:var(--text2)"><span style="width:8px;height:8px;border-radius:2px;background:${CLASS_COLORS[c.c]||'#6b7280'};flex-shrink:0"></span><span style="font-size:10px">${c.c.replace(' +CONFORTO','+')} <strong style="color:var(--text)">${pct}%</strong></span></span>`;
+  }).join('');
+  document.getElementById('acumClassesInsight').textContent = 'Semi Leito domina com 45% da receita acumulada. Leito sobe para 2º lugar (20%) superando Executivo (16%) — inversão relevante vs histórico 2025. Indica deslocamento da demanda para classes de maior valor real por km.';
+
+  // PDV table acumulado
+  const totalAcumRec = ACUM.pdvs.reduce((a,b)=>a+b.r,0);
+  document.getElementById('acumPdvBody').innerHTML = ACUM.pdvs.slice(0,12).map((p,i)=>{
+    const rankC = i===0?'top1':i===1?'top2':i===2?'top3':'';
+    const cancelColor = p.cancel > 40 ? 'red' : p.cancel > 20 ? 'orange' : 'green';
+    const yoyHtml = p.yoy===null ? '<span style="color:var(--text3);font-size:10px">Novo</span>' :
+      `<span style="color:${p.yoy>=0?'var(--green)':'var(--red)'};font-size:11px;font-weight:600">${p.yoy>=0?'+':''}${p.yoy.toFixed(0)}%</span>`;
+    return `<tr class="pdv-row">
+      <td><div class="pdv-name"><span class="pdv-rank ${rankC}">${i+1}</span>${p.n}</div></td>
+      <td class="val-green">${fBRL(p.r)}</td>
+      <td style="color:var(--text2)">${p.t}</td>
+      <td class="val-blue">R$ ${p.tm}</td>
+      <td class="val-${cancelColor}">${p.cancel.toFixed(1)}%</td>
+      <td>${yoyHtml}</td>
+    </tr>`;
+  }).join('');
+  const top3share = (ACUM.pdvs[0].r+ACUM.pdvs[1].r+ACUM.pdvs[2].r)/totalAcumRec*100;
+  document.getElementById('acumPdvInsight').textContent = `Top 3 PDVs concentram ${top3share.toFixed(0)}% da receita acumulada. Conexao Praia tem taxa de cancelamento de 49,2% — o maior sinal de risco da base. Ancoradouro Turismo é o único PDV maduro com YoY negativo (-22%).`;
+
+  // Regiao chart acumulado
+  const regTotal = ACUM.regioes.reduce((a,b)=>a+b.v,0);
+  document.getElementById('acumRegWrap').style.height = (ACUM.regioes.length*44+40)+'px';
+  if (charts.acumReg) charts.acumReg.destroy();
+  charts.acumReg = new Chart(document.getElementById('chartAcumReg'), {
+    type:'bar',
+    data:{ labels:ACUM.regioes.map(r=>r.r), datasets:[{ data:ACUM.regioes.map(r=>Math.round(r.v)), backgroundColor:ACUM.regioes.map(r=>REG_COLORS[r.r]||'#6b7280'), borderRadius:6, borderSkipped:false }] },
+    options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:ctx=>`${fBRL(ctx.raw)} (${(ctx.raw/regTotal*100).toFixed(1)}%)` }, backgroundColor:'#1a1a26', borderColor:'rgba(255,255,255,0.1)', borderWidth:1, titleColor:'#f0f0f8', bodyColor:'#9090b0', padding:10 } }, scales:{ x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#5a5a7a',font:{size:10},callback:v=>'R$ '+(v/1000).toFixed(0)+'k'}}, y:{grid:{display:false},ticks:{color:'#9090b0',font:{size:11}}} } }
+  });
+  document.getElementById('acumRegInsight').textContent = `Nordeste representa 51% da receita acumulada (${fBRL(ACUM.regioes[0].v)}). Sudeste em 2º com 25% e Centro-Oeste em 3º com 18%. A base B2B é estruturalmente nordestina — rotas CE, BA e PI concentram o volume e a frequência.`;
+}
+
+// ===================== ACTION PLANS =====================
+const ACTION_PLANS = [
+  {
+    n:'BRT OPERADORA', rank:1, r:216018, t:649, tm:333, cancel:16.3, yoy:280,
+    priority:'ok', ptag:'Prioridade — Manter', pclass:'ok',
+    context:'PDV mais relevante da base com R$ 216k acumulados e crescimento de +280% YoY. Opera principalmente rotas nordestinas (Natal–Fortaleza, Pinheiro–Goiânia) com mix premium de Semi Leito e Executivo. Taxa de cancelamento controlada (16,3%). Risco central é a dependência: 28% da receita total da base concentrada em um único parceiro.',
+    actions:[
+      {type:'primary', text:'<strong>Revisão de frequência de contato:</strong> estruturar cadência quinzenal com o responsável do BRT para antecipação de demanda sazonal — especialmente Julho/26 e Set/Out/26, que historicamente são os picos da base.'},
+      {type:'primary', text:'<strong>Ampliar mix de rotas:</strong> o PDV opera bem no eixo Nordeste–Centro-Oeste. Propor rotas RJ/MG com Guanabara, onde há espaço ocioso nas janelas de baixa demanda (Fev–Abr).'},
+      {type:'info', text:'<strong>Monitorar concentração:</strong> 28% de dependência é risco real. Qualquer variação de desempenho deste PDV impacta o resultado geral. Construir um indicador de alerta se a participação ultrapassar 30%.'},
+      {type:'warn', text:'<strong>Validar sazonalidade de Maio:</strong> maio/26 registrou queda na base geral — verificar se o BRT também caiu ou manteve. Se manteve, sinaliza resiliência e justifica atenção estratégica redobrada.'}
+    ],
+    tags:['Eixo Nordeste','Semi Leito / Executivo','Guanabara + Rapido Federal','Sem abertura de novos PDVs']
+  },
+  {
+    n:'CONFIANÇA', rank:2, r:151626, t:517, tm:293, cancel:17.9, yoy:134,
+    priority:'ok', ptag:'Prioridade — Desenvolver', pclass:'ok',
+    context:'2º maior PDV com crescimento sólido de +134% YoY. Opera com mix de Convencional, Executivo e Leito — perfil mais heterogêneo que o BRT. Rotas dominantes: Salvador–Barreiras (BA) e Fortaleza–Juazeiro (CE). Ticket médio de R$ 293 está levemente abaixo do BRT, o que sugere que há espaço para upselling em classes superiores.',
+    actions:[
+      {type:'primary', text:'<strong>Estimular upgrade de classe:</strong> o Convencional lidera o mix mas é a classe de menor ticket. Apresentar ao PDV a comparação de margem entre Convencional e Semi Leito nas rotas BA/CE — o cliente final muitas vezes aceita o upgrade quando o delta de preço é pequeno.'},
+      {type:'primary', text:'<strong>Explorar janelas de baixa sazonalidade:</strong> Fev e Mai são os meses mais fracos do PDV. Criar ação de estímulo nesses períodos — antecipação de reservas, preços pré-negociados ou prioridade em disponibilidade de assentos.'},
+      {type:'info', text:'<strong>Aprofundar rota Barreiras–Salvador:</strong> é a mais frequente do PDV e tem volume bilateral forte. Garantir que o PDV tem visibilidade dos horários menos lotados para reduzir eventual cancelamento por indisponibilidade.'},
+      {type:'warn', text:'<strong>Taxa de cancelamento de 17,9%:</strong> acima da média ideal. Investigar se é comportamento do cliente final (compra preventiva e cancela) ou falha operacional no processo de emissão.'}
+    ],
+    tags:['Salvador–Barreiras','Fortaleza–Juazeiro','Convencional / Executivo','Rapido Federal + Guanabara']
+  },
+  {
+    n:'ANCORADOURO TURISMO', rank:3, r:125645, t:398, tm:316, cancel:17.4, yoy:-22,
+    priority:'high', ptag:'Alerta — Queda YoY', pclass:'high',
+    context:'Único PDV maduro com YoY negativo significativo (-22%). Historicamente foi o 2º maior PDV da base em 2025. Ticket médio de R$ 316 é o 2º mais alto entre os top PDVs — o PDV vende bem quando vende. O problema não é qualidade, é volume. Opera principalmente em RJ→Brasília e CE→BA, e perdeu participação relativa para BRT e Confiança ao longo de 2026.',
+    actions:[
+      {type:'risk', text:'<strong>Investigação imediata da queda:</strong> entender se a redução é comportamental (menos compras ativas), operacional (problemas com a plataforma ou atendimento interno) ou de mercado (concorrência direta na rota RJ–Brasília).'},
+      {type:'primary', text:'<strong>Proposta de reengajamento:</strong> dado que o PDV tem alta qualidade de venda (TM de R$ 316), reativar com apresentação de desempenho comparativo — mostrar o gap entre 2025 e 2026 como diagnóstico, não como cobrança. Abrir espaço para escuta ativa.'},
+      {type:'warn', text:'<strong>Proteger as rotas Core do PDV:</strong> RJ–Brasília é uma das rotas de maior ticket individual da base. Garantir disponibilidade preferencial nestas janelas para não perder o PDV para outros canais ou concorrentes.'},
+      {type:'info', text:'<strong>Definir meta de recuperação para H2/2026:</strong> sem meta clara, o declínio continuará. Propor ao PDV um patamar de R$ 150k de receita até Dez/26 como referência, com acompanhamento mensal.'}
+    ],
+    tags:['RJ–Brasília','CE–BA','Semi Leito / Leito','Real Expresso + Guanabara','Queda Estrutural']
+  },
+  {
+    n:'SAKURA CONSOLIDADORA', rank:4, r:64487, t:242, tm:266, cancel:16.0, yoy:293,
+    priority:'ok', ptag:'Prioridade — Crescimento', pclass:'ok',
+    context:'Crescimento excepcional de +293% YoY. Consolidadora com perfil diversificado de rotas (CE, PI, GO, DF). Taxa de cancelamento saudável (16,0%) e ticket médio de R$ 266. O crescimento acelerado em PDVs de consolidação tende a se estabilizar — o desafio agora é manter a frequência de emissão enquanto se qualifica o mix.',
+    actions:[
+      {type:'primary', text:'<strong>Qualificar o mix de classes:</strong> Semi Leito domina, mas há espaço para Executivo e Leito em rotas longas (CE→GO, PI→SP). Propor ao PDV tabela comparativa de disponibilidade por classe — muitas vezes o consolidador não oferta o que não conhece.'},
+      {type:'primary', text:'<strong>Manter regularidade de emissão:</strong> o padrão mensal é inconsistente (pico em Jan/26 com queda em Mai/26). Definir com o PDV uma meta mínima de emissões mensais como piso de atividade.'},
+      {type:'info', text:'<strong>Mapear rotas não exploradas:</strong> Sakura tem forte presença em eixo Nordeste–Centro-Oeste. Verificar se há demanda não atendida em rotas como BA→SP ou CE→RJ onde Guanabara/Real Expresso têm boa disponibilidade.'}
+    ],
+    tags:['CE→GO','PI→SP','Semi Leito dominante','Guanabara + Rapido Federal','Consolidadora']
+  },
+  {
+    n:'SKYTEAM', rank:5, r:58890, t:229, tm:257, cancel:15.8, yoy:null,
+    priority:'ok', ptag:'Monitorar — PDV Novo', pclass:'ok',
+    context:'PDV sem base comparável de 2025 — entrou em escala relevante em 2026. Cresceu progressivamente de Jan a Mar (pico em Jan/26 com R$ 22k), depois desacelerou em Abr–Jun. Opera rotas CE→PI, PI→SP e MG. Taxa de cancelamento controlada (15,8%) e ticket médio de R$ 257.',
+    actions:[
+      {type:'primary', text:'<strong>Entender o perfil do cliente final:</strong> o mix de rotas do Skyteam é heterogêneo. Identificar se é uma agência de varejo ou de nicho (viagens corporativas, turismo de grupo) para calibrar a proposta de valor correta.'},
+      {type:'warn', text:'<strong>Investigar desaceleração em Mai–Jun:</strong> após forte início de ano, o volume caiu pela metade. Pode indicar sazonalidade, mudança de mix ou migração para outro canal. Contato proativo para diagnóstico.'},
+      {type:'info', text:'<strong>Propor prospecção de rotas MG/RJ:</strong> o PDV tem histórico de Belo Horizonte–Barbacena. Verificar interesse em ampliar para o eixo MG–RJ, que tem demanda consistente na base.'}
+    ],
+    tags:['CE→PI','PI→SP','Semi Leito / Leito','PDV sem histórico 2025']
+  },
+  {
+    n:'CONEXAO PRAIA', rank:6, r:47558, t:215, tm:221, cancel:49.2, yoy:185,
+    priority:'high', ptag:'Risco Crítico — Cancelamento 49%', pclass:'high',
+    context:'Taxa de cancelamento de 49,2% é a mais alta da base e representa um risco operacional e financeiro real. Para cada 2 emissões, 1 é cancelada. O volume devolvido é relevante e impacta o resultado líquido. O PDV opera exclusivamente no eixo Cabo Frio–BH (e vice-versa), com concentração em Semi Leito e Executivo. O crescimento YoY de +185% em emissões não reflete o resultado líquido real.',
+    actions:[
+      {type:'risk', text:'<strong>Auditoria urgente de cancelamentos:</strong> identificar o padrão — se é cancelamento feito pelo próprio PDV (comportamento de "reserva preventiva") ou por cliente final. Se for do PDV, é necessária conversa direta sobre uso indevido da plataforma.'},
+      {type:'risk', text:'<strong>Calcular receita líquida real:</strong> os R$ 47.558 acumulados são receita bruta confirmada. Com 49,2% de cancelamento, o volume total emitido foi quase o dobro — o que significa que o PDV movimentou ~R$ 90k mas entregou metade. O custo operacional desse comportamento precisa ser mensurado.'},
+      {type:'warn', text:'<strong>Estabelecer limite de cancelamento contratual:</strong> verificar se existem cláusulas de uso na plataforma que permitam estabelecer um teto. Uma taxa acima de 30% por 2 meses consecutivos deveria acionar uma conversa formal.'},
+      {type:'primary', text:'<strong>Não ampliar rotas sem resolver o cancelamento:</strong> crescimento sobre uma base de 49% de cancelamento amplifica o problema, não o receita.'}
+    ],
+    tags:['Cabo Frio–BH','Semi Leito / Executivo','Util + Guanabara','RISCO OPERACIONAL']
+  },
+  {
+    n:'GOPASS PASSAGENS', rank:7, r:36212, t:123, tm:294, cancel:33.9, yoy:null,
+    priority:'med', ptag:'Atenção — Cancelamento Alto', pclass:'med',
+    context:'PDV novo (sem comparativo 2025) com crescimento relevante em Junho/26 — tornou-se o 2º PDV do mês com R$ 23.173 e 85 tickets. Ticket médio de R$ 294 é saudável. Porém, taxa de cancelamento de 33,9% é preocupante, e a explosão de Junho precisa ser entendida: crescimento real ou concentração de volume pontual?',
+    actions:[
+      {type:'primary', text:'<strong>Qualificar o crescimento de Junho:</strong> a virada de 7º para 2º PDV em um único mês é um sinal que precisa de explicação. Verificar se há evento, grupo ou demanda específica por trás do volume — se for pontual, o patamar de Julho pode cair substancialmente.'},
+      {type:'warn', text:'<strong>Monitorar o cancelamento (33,9%):</strong> acima do aceitável. Avaliar o comportamento das emissões de Junho nas próximas semanas — se o cancelamento se mantiver, o resultado líquido de Junho vai encolher.'},
+      {type:'info', text:'<strong>Rotas de nicho (Sobral–Fortaleza):</strong> a rota mais frequente do PDV é Sobral→Fortaleza, um trajeto de curta distância e baixo ticket. Pode limitar o potencial de crescimento de ticket médio — incentivar exploração de rotas mais longas.'}
+    ],
+    tags:['Sobral–Fortaleza','Fortaleza–Sobral','Semi Leito','Guanabara','PDV Emergente']
+  },
+  {
+    n:'AEROTUR SERVIÇOS DE VIAGENS', rank:8, r:24702, t:135, tm:183, cancel:4.3, yoy:null,
+    priority:'ok', ptag:'Destaque — Menor Cancelamento', pclass:'ok',
+    context:'A menor taxa de cancelamento da base (4,3%) é um indicativo de qualidade operacional. O PDV opera quase exclusivamente no eixo Assu–Mossoró–Recife (RN/PE), com Leito e Semi Leito. Ticket médio de R$ 183 é o mais baixo entre os top PDVs — reflexo direto de rotas curtas de menor valor. O crescimento é consistente mas limitado pelo nicho geográfico.',
+    actions:[
+      {type:'primary', text:'<strong>Reconhecer a excelência operacional:</strong> 4,3% de cancelamento é um modelo. Levar esse dado para a conversa com o PDV como sinal positivo e usar como base para propor ampliação de rotas com confiança.'},
+      {type:'primary', text:'<strong>Propor expansão de eixo geográfico:</strong> o PDV conhece bem o Nordeste interior. Verificar interesse em rotas de maior distância (RN→Fortaleza, RN→SP via Recife) que elevariam o ticket médio consideravelmente.'},
+      {type:'info', text:'<strong>Volume de 135 tickets com 4,3% de cancel:</strong> a eficiência é alta. O teto de crescimento desse PDV está na capilaridade de rotas — diversificar destinos é o único caminho de escala.'}
+    ],
+    tags:['Assu–Recife','Mossoró–Recife','Leito / Semi Leito','RN/PE interior','Cancelamento exemplar']
+  },
+  {
+    n:'ALFA TRAVEL', rank:9, r:17838, t:42, tm:425, cancel:14.3, yoy:null,
+    priority:'med', ptag:'Potencial — Ticket Alto', pclass:'med',
+    context:'Ticket médio de R$ 425 é o mais alto da base — o dobro da média geral (R$ 289). Opera rotas longas: Pinheiro–Goiânia (MA→GO), Picos–Brasília (PI→DF) e DF–Rio Verde. Apenas 42 tickets em 6 meses indica baixa frequência, mas alta qualidade por transação. PDV sem comparativo 2025.',
+    actions:[
+      {type:'primary', text:'<strong>Estimular frequência de emissão:</strong> 42 tickets em 6 meses (~7 por mês) é muito baixo para um PDV com ticket de R$ 425. Dobrar a frequência mantendo o ticket médio já colocaria o PDV entre R$ 40–50k mensais.'},
+      {type:'primary', text:'<strong>Entender o modelo de negócio do PDV:</strong> um ticket médio tão alto sugere viagens corporativas, grupos ou fretamento parcial. Identificar o perfil do cliente final para propor produtos alinhados (reservas de grupo, disponibilidade garantida em datas específicas).'},
+      {type:'info', text:'<strong>Rotas MA→GO são estratégicas:</strong> Pinheiro–Goiânia é uma das rotas mais longas da base e de maior valor por passagem. Garantir disponibilidade preferencial para o PDV nessa rota pode ser um diferencial de relacionamento.'}
+    ],
+    tags:['Pinheiro–Goiânia','Picos–Brasília','Semi Leito / Executivo','Ticket Médio Mais Alto','Baixa Frequência']
+  },
+  {
+    n:'TAILOR TRAVEL CONSOLIDADORA', rank:10, r:11743, t:50, tm:235, cancel:2.0, yoy:25,
+    priority:'ok', ptag:'Estável — Baixo Risco', pclass:'ok',
+    context:'Taxa de cancelamento de 2,0% — segundo menor da base. Crescimento discreto de +25% YoY. Opera eixo Cabo Frio–BH e SP–Goiânia. Ticket médio de R$ 235 está na média. PDV estável, sem oscilações bruscas ao longo do ano.',
+    actions:[
+      {type:'primary', text:'<strong>Usar como referência de processo:</strong> 2% de cancelamento ao lado de 50 emissões no acumulado é um padrão de qualidade. Investigar o que o PDV faz de diferente no processo de emissão — pode servir como modelo para outros PDVs com cancelamento alto.'},
+      {type:'info', text:'<strong>Potencial de crescimento moderado:</strong> o PDV cresce mas devagar. Como não há abertura de novos clientes, a alavanca é o aumento de frequência por rota — verificar se há demanda reprimida nos destinos já atendidos.'},
+      {type:'warn', text:'<strong>Atenção ao Executor de Cabo Frio–BH:</strong> essa rota também é dominante para Conexao Praia (49% cancelamento). Monitorar disponibilidade de assentos no corredor Util/Guanabara para não criar concorrência interna por assento.'}
+    ],
+    tags:['Cabo Frio–BH','SP–Goiânia','Semi Leito / Leito','Consolidadora','Baixo Risco']
+  },
+  {
+    n:'TYLLER', rank:11, r:5981, t:27, tm:222, cancel:12.9, yoy:-41,
+    priority:'med', ptag:'Atenção — Queda -41% YoY', pclass:'med',
+    context:'Queda de -41% YoY é o segundo pior desempenho da base. Em 2025, o Tyller operava com volume razoável em múltiplos meses. Em 2026, os meses de emissão estão esparsos e o ticket médio caiu. O PDV ainda está ativo mas em trajetória de declínio.',
+    actions:[
+      {type:'warn', text:'<strong>Diagnóstico de declínio:</strong> identificar se houve mudança de gestão no PDV, entrada de concorrente ou problema com a experiência na plataforma Gipsyy. Queda de -41% em base pequena é mais preocupante relativamente do que em PDVs grandes.'},
+      {type:'primary', text:'<strong>Contato de reativação estruturado:</strong> não apenas uma ligação de cortesia — preparar apresentação com dados comparativos (2025 vs 2026) e proposta de rotas compatíveis com o perfil histórico do PDV.'},
+      {type:'info', text:'<strong>Baixo impacto financeiro absoluto:</strong> R$ 5.981 representam menos de 1% da receita total. Mas a tendência de queda, se não revertida, pode levar o PDV à inatividade.'}
+    ],
+    tags:['Declínio Estrutural','Baixo Volume','Reaivação Necessária']
+  },
+  {
+    n:'INOVVE TURISMO', rank:14, r:1292, t:2, tm:646, cancel:0, yoy:-87,
+    priority:'high', ptag:'Alerta — Quase Inativo', pclass:'high',
+    context:'Em 2025, o Inovve foi o 4º PDV da base em alguns meses (Set/25: R$ 60.723!). Em 2026, apenas 2 tickets emitidos no acumulado — queda de -87%. Um dos PDVs que mais cresceu em 2025 está praticamente inativo em 2026. Ticket médio de R$ 646 nessas 2 emissões indica que o PDV ainda consegue vender bem quando ativo.',
+    actions:[
+      {type:'risk', text:'<strong>Investigação prioritária:</strong> a queda de -87% de um PDV que chegou a gerar R$ 60k em um único mês exige investigação imediata. O PDV pode ter migrado para outro fornecedor ou está inativo por razões externas (mudança de gestão, fechamento).'},
+      {type:'primary', text:'<strong>Contato de diagnóstico urgente:</strong> a janela de recuperação para H2/2026 (Julho–Dezembro) ainda existe — especialmente se o motivo da inatividade for operacional e reversível.'},
+      {type:'info', text:'<strong>Potencial de reativação expressivo:</strong> se o Inovve retornar a 50% do patamar de Set/25, representaria R$ 30k/mês adicionais para a base — um impacto significativo sem abrir nenhum PDV novo.'}
+    ],
+    tags:['Quase Inativo 2026','Histórico Forte 2025','Alta Urgência de Reativação','Guanabara + Util']
+  }
+];
+
+function renderActionPlans() {
+  const grid = document.getElementById('actionGrid');
+  grid.innerHTML = ACTION_PLANS.map(p => {
+    const actionsHtml = p.actions.map(a =>
+      `<li class="action-${a.type}">${a.text}</li>`
+    ).join('');
+    const tagsHtml = p.tags.map(t => `<span class="action-tag">${t}</span>`).join('');
+    return `
+    <div class="action-card priority-${p.pclass}">
+      <div class="action-header">
+        <div>
+          <div class="action-pdv-name">${p.n}</div>
+          <div class="action-rank">#${p.rank} por receita acumulada 2026</div>
+        </div>
+        <span class="priority-tag ${p.pclass === 'ok' ? 'ok' : p.pclass === 'med' ? 'med' : 'high'}">${p.ptag}</span>
+      </div>
+      <div class="action-metrics">
+        <div class="action-metric">
+          <div class="action-metric-label">Receita Acum.</div>
+          <div class="action-metric-val green">${fBRL(p.r)}</div>
+        </div>
+        <div class="action-metric">
+          <div class="action-metric-label">Ticket Médio</div>
+          <div class="action-metric-val blue">R$ ${p.tm}</div>
+        </div>
+        <div class="action-metric">
+          <div class="action-metric-label">Cancelamento</div>
+          <div class="action-metric-val ${p.cancel > 40 ? 'red' : p.cancel > 20 ? 'orange' : 'green'}">${p.cancel.toFixed(1)}%</div>
+        </div>
+      </div>
+      <div class="action-context">${p.context}</div>
+      <ul class="action-list">${actionsHtml}</ul>
+      <div class="action-tag-row">${tagsHtml}</div>
+    </div>`;
+  }).join('');
+}
+
+// ===================== INIT =====================
+buildPeriodSelector();
+renderAll();
+</script>
+</body>
+</html>
